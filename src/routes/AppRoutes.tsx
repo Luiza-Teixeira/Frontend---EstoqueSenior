@@ -13,6 +13,8 @@ import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { HomePage } from '../features/home/pages/HomePage';
 import { SettingsPage } from '../features/preferences/pages/SettingsPage';
 import { ProtectedRoute } from './ProtectedRoute';
+import { SalesPage } from '../features/sales/pages/SalesPage';
+import { NewSalePage } from '../features/sales/pages/NewSalePage';
 
 export function AppRoutes() {
   return (
@@ -46,15 +48,10 @@ export function AppRoutes() {
             }
           />
 
-          <Route
-            path="/vendas"
-            element={
-              <PlaceholderPage
-                title="Vendas"
-                description="Registro de vendas."
-              />
-            }
-          />
+        <Route path="/vendas" 
+          element={<SalesPage />} />
+
+          <Route path="/vendas/nova" element={<NewSalePage />} />
 
           <Route
             path="/historico"
