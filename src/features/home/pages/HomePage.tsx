@@ -1,15 +1,7 @@
-import { useEffect, useState } from "react";
-
 import { Link } from "react-router-dom";
 
-import { useAuth } from "../../../hooks/useAuth";
 import { useInterfaceMode } from "../../../hooks/useInterfaceMode";
 import { useDashboardSummary } from "../hooks/useDashboardSummary";
-import { ApiError } from "../../../services/api";
-import {
-  getDashboardSummary,
-  type DashboardSummary,
-} from "../services/dashboard-service";
 import "../styles/home.css";
 
 type HomeIconProps = {
@@ -111,33 +103,6 @@ function RevenueIcon({ className }: HomeIconProps) {
     </svg>
   );
 }
-
-const quickActions = [
-  {
-    to: "/produtos",
-    label: "Produtos",
-    simplifiedLabel: "Gerenciar produtos",
-    Icon: ProductIcon,
-  },
-  {
-    to: "/estoque",
-    label: "Estoque",
-    simplifiedLabel: "Controlar estoque",
-    Icon: InventoryIcon,
-  },
-  {
-    to: "/vendas",
-    label: "Vendas",
-    simplifiedLabel: "Realizar vendas",
-    Icon: SaleIcon,
-  },
-  {
-    to: "/historico",
-    label: "Histórico",
-    simplifiedLabel: "Ver histórico",
-    Icon: HistoryIcon,
-  },
-];
 
 function AlertIcon({ className }: HomeIconProps) {
   return (
@@ -306,125 +271,184 @@ function SimplifiedHome() {
   );
 }
 
-function StandardHome({ firstName }: { firstName?: string }) {
-  const [summary, setSummary] = useState<DashboardSummary | null>(null);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+function StandardHome() {
+  const { summary, isLoading, errorMessage, retry } = useDashboardSummary();
 
-  useEffect(() => {
-    let isMounted = true;
-
-    getDashboardSummary()
-      .then((data) => {
-        if (isMounted) setSummary(data);
-      })
-      .catch((error: unknown) => {
-        if (!isMounted) return;
-
-        if (error instanceof ApiError) {
-          setErrorMessage(error.message);
-        } else {
-          setErrorMessage("Não foi possível carregar o resumo do dia.");
-        }
-      })
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  const data = errorMessage ? null : summary;
 
   const cards = [
     {
+      label: "Vendas do dia",
+      value: data ? formatCurrency(data.valorTotalVendidoDia) : "—",
+      description: data
+        ? `${data.quantidadeVendasDia} ${
+            data.quantidadeVendasDia === 1
+              ? "venda realizada"
+              : "vendas realizadas"
+          } hoje`
+        : "Resumo das vendas de hoje",
+      color: "green",
+      Icon: RevenueIcon,
+    },
+    {
       label: "Produtos cadastrados",
-      value: summary?.totalProdutosCadastrados ?? "—",
+      value: data?.totalProdutosCadastrados ?? "—",
+      description: "Total de produtos cadastrados",
+      color: "blue",
       Icon: ProductIcon,
     },
     {
       label: "Estoque baixo",
-      value: summary?.quantidadeProdutosEstoqueBaixo ?? "—",
+      value: data?.quantidadeProdutosEstoqueBaixo ?? "—",
+      description: "Produtos que precisam de atenção",
+      color: "orange",
+      Icon: AlertIcon,
+    },
+    {
+      label: "Sem estoque",
+      value: "—",
+      description: "Indicador ainda indisponível",
+      color: "red",
       Icon: InventoryIcon,
-    },
-    {
-      label: "Vendas hoje",
-      value: summary?.quantidadeVendasDia ?? "—",
-      Icon: SaleIcon,
-    },
-    {
-      label: "Total vendido hoje",
-      value: summary ? formatCurrency(summary.valorTotalVendidoDia) : "—",
-      Icon: RevenueIcon,
     },
   ];
 
   return (
-    <section className="home-page" aria-labelledby="home-title">
-      <header className="home-heading">
-        <span className="home-kicker">Visão geral</span>
-        <h1 id="home-title">Início</h1>
-        <p>
-          {firstName
-            ? `Bem-vindo(a), ${firstName}, ao Estoque Sênior!`
-            : "Bem-vindo(a) ao Estoque Sênior!"}
-        </p>
+    <section
+      className="home-page home-page--standard"
+      aria-labelledby="home-title"
+    >
+      <header className="standard-home-header">
+        <div className="home-heading">
+          <h1 id="home-title">Visão geral</h1>
+
+          <p>
+            Acompanhe as vendas, o estoque e os principais alertas da sua loja.
+          </p>
+        </div>
+
+        <div className="standard-header-actions">
+          <Link to="/vendas" className="standard-action-button action--green">
+            <SaleIcon className="standard-button-icon" />
+            Nova venda
+          </Link>
+
+          <Link to="/estoque" className="standard-action-button action--blue">
+            <ProductIcon className="standard-button-icon" />
+            Adicionar mercadoria
+          </Link>
+        </div>
       </header>
 
-      {errorMessage && (
+      {isLoading && (
         <p className="home-status-message" role="status">
-          {errorMessage}
+          Carregando o resumo do dia...
         </p>
       )}
 
-      <div className="dashboard-cards" aria-busy={isLoading}>
+      {errorMessage && (
+        <div className="home-status-message" role="alert">
+          <p>{errorMessage}</p>
+
+          <button type="button" className="home-retry-button" onClick={retry}>
+            Tentar novamente
+          </button>
+        </div>
+      )}
+
+      <div
+        className="standard-dashboard-cards"
+        aria-label="Indicadores da loja"
+        aria-busy={isLoading}
+      >
         {cards.map((card) => {
           const { Icon } = card;
 
           return (
-            <article key={card.label} className="dashboard-card">
-              <Icon className="dashboard-card-icon" />
+            <article
+              key={card.label}
+              className={`standard-dashboard-card action--${card.color}`}
+            >
+              <div className="standard-card-heading">
+                <span className="standard-card-icon">
+                  <Icon className="home-action-icon" />
+                </span>
+
+                <span>{card.label}</span>
+              </div>
+
               <strong>{isLoading ? "..." : card.value}</strong>
-              <span>{card.label}</span>
+
+              <small>{card.description}</small>
             </article>
           );
         })}
       </div>
 
-      <section className="quick-access" aria-labelledby="quick-access-title">
-        <h2 id="quick-access-title">Acesso rápido</h2>
-        <div className="quick-access-grid">
-          {quickActions.map((action) => {
-            const { Icon } = action;
+      <div className="standard-dashboard-panels">
+        <section
+          className="standard-panel"
+          aria-labelledby="recent-sales-title"
+        >
+          <header className="standard-panel-header">
+            <h2 id="recent-sales-title">Últimas vendas</h2>
 
-            return (
-              <Link
-                key={action.to}
-                to={action.to}
-                className="quick-access-card"
-              >
-                <Icon className="home-action-icon" />
-                <strong>{action.label}</strong>
-                <span className="home-action-arrow" aria-hidden="true">
-                  ›
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+            <Link to="/historico">Ver histórico</Link>
+          </header>
+
+          <div className="standard-table-wrapper">
+            <table className="standard-sales-table">
+              <thead>
+                <tr>
+                  <th scope="col">Data e hora</th>
+                  <th scope="col">Produto</th>
+                  <th scope="col">Valor</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr>
+                  <td colSpan={3}>
+                    <p className="standard-empty-message">
+                      Dados de últimas vendas ainda indisponíveis.
+                    </p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="standard-panel" aria-labelledby="low-stock-title">
+          <header className="standard-panel-header">
+            <h2 id="low-stock-title">Produtos com estoque baixo</h2>
+          </header>
+
+          <p className="standard-panel-description">
+            Reponha em breve para evitar a falta de produtos.
+          </p>
+
+          <div className="standard-stock-placeholder">
+            <AlertIcon className="home-action-icon" />
+
+            <p>Lista detalhada de produtos ainda indisponível.</p>
+          </div>
+
+          <Link to="/estoque" className="standard-panel-link">
+            Consultar estoque
+          </Link>
+        </section>
+      </div>
     </section>
   );
 }
 
 export function HomePage() {
   const { mode } = useInterfaceMode();
-  const { user } = useAuth();
-  const firstName = user?.nome?.trim().split(/\s+/)[0];
 
   if (mode === "simplified") {
     return <SimplifiedHome />;
   }
 
-  return <StandardHome firstName={firstName} />;
+  return <StandardHome />;
 }
