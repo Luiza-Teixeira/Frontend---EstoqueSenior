@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+import { useProducts } from "../../products/hooks/useProducts";
 import { useInterfaceMode } from "../../../hooks/useInterfaceMode";
 import { useDashboardSummary } from "../hooks/useDashboardSummary";
 import "../styles/home.css";
@@ -274,7 +275,24 @@ function SimplifiedHome() {
 function StandardHome() {
   const { summary, isLoading, errorMessage, retry } = useDashboardSummary();
 
+  const {
+    products,
+    isLoading: isProductsLoading,
+    errorMessage: productsErrorMessage,
+    retry: retryProducts,
+  } = useProducts();
+
   const data = errorMessage ? null : summary;
+
+  const outOfStockProducts = products.filter(
+    (product) => product.quantidadeEstoque === 0,
+  );
+
+  const lowStockProducts = products.filter(
+    (product) =>
+      product.quantidadeEstoque > 0 &&
+      product.quantidadeEstoque <= product.estoqueMinimo,
+  );
 
   const cards = [
     {
@@ -299,15 +317,23 @@ function StandardHome() {
     },
     {
       label: "Estoque baixo",
-      value: data?.quantidadeProdutosEstoqueBaixo ?? "—",
+      value: isProductsLoading
+        ? "..."
+        : productsErrorMessage
+          ? "—"
+          : lowStockProducts.length,
       description: "Produtos que precisam de atenção",
       color: "orange",
       Icon: AlertIcon,
     },
     {
       label: "Sem estoque",
-      value: "—",
-      description: "Indicador ainda indisponível",
+      value: isProductsLoading
+        ? "..."
+        : productsErrorMessage
+          ? "—"
+          : outOfStockProducts.length,
+      description: "Produtos com quantidade zerada",
       color: "red",
       Icon: InventoryIcon,
     },
@@ -428,11 +454,47 @@ function StandardHome() {
             Reponha em breve para evitar a falta de produtos.
           </p>
 
-          <div className="standard-stock-placeholder">
-            <AlertIcon className="home-action-icon" />
+          {isProductsLoading ? (
+            <p className="standard-empty-message" role="status">
+              Carregando produtos...
+            </p>
+          ) : productsErrorMessage ? (
+            <div className="standard-stock-placeholder" role="alert">
+              <AlertIcon className="home-action-icon" />
 
-            <p>Lista detalhada de produtos ainda indisponível.</p>
-          </div>
+              <div>
+                <p>{productsErrorMessage}</p>
+
+                <button
+                  type="button"
+                  className="home-retry-button"
+                  onClick={retryProducts}
+                >
+                  Tentar novamente
+                </button>
+              </div>
+            </div>
+          ) : lowStockProducts.length === 0 ? (
+            <p className="standard-empty-message" role="status">
+              Nenhum produto com estoque baixo no momento.
+            </p>
+          ) : (
+            <ul className="standard-stock-list">
+              {lowStockProducts.map((product) => (
+                <li key={product.id} className="standard-stock-item">
+                  <div className="standard-stock-item-info">
+                    <strong>{product.nome}</strong>
+
+                    <span>Estoque mínimo: {product.estoqueMinimo} un.</span>
+                  </div>
+
+                  <strong className="standard-stock-quantity">
+                    {product.quantidadeEstoque} un.
+                  </strong>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <Link to="/estoque" className="standard-panel-link">
             Consultar estoque
