@@ -12,6 +12,8 @@ import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { HomePage } from '../features/home/pages/HomePage';
 import { SettingsPage } from '../features/preferences/pages/SettingsPage';
+import { ProductFormPage } from '../features/products/pages/ProductFormPage';
+import { ProductsPage } from '../features/products/pages/ProductsPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
 export function AppRoutes() {
@@ -26,15 +28,9 @@ export function AppRoutes() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<HomePage />} />
 
-          <Route
-            path="/produtos"
-            element={
-              <PlaceholderPage
-                title="Produtos"
-                description="Gerenciamento de produtos."
-              />
-            }
-          />
+          <Route path="/produtos" element={<ProductsPage />} />
+          <Route path="/produtos/novo" element={<ProductFormPage />} />
+          <Route path="/produtos/:id/editar" element={<ProductFormPage />} />
 
           <Route
             path="/estoque"
