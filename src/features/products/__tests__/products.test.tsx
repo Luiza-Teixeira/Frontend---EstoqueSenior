@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import {
   fireEvent,
   render,
@@ -24,31 +23,26 @@ vi.mock('../services/product-service', () => ({
   getProductById: vi.fn(),
   createProduct: vi.fn(),
   updateProduct: vi.fn(),
-  deleteProduct: vi.fn(),
 }));
 
 const mockProducts = [
   {
     id: 1,
-    codigo: 'P001',
     nome: 'Arroz (5 kg)',
-    categoria: 'Alimentos',
     precoVenda: 25.9,
     quantidadeEstoque: 18,
-    descricao: '',
+    estoqueMinimo: 5,
   },
   {
     id: 2,
-    codigo: 'P002',
     nome: 'Feijão (1 kg)',
-    categoria: 'Alimentos',
     precoVenda: 7.5,
-    quantidadeEstoque: 5,
-    descricao: '',
+    quantidadeEstoque: 4,
+    estoqueMinimo: 5,
   },
 ];
 
-describe('Feature Produtos (Modo Padrão, Simplificado e Acessibilidade)', () => {
+describe('Feature Produtos (Contrato real da API)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
@@ -77,7 +71,7 @@ describe('Feature Produtos (Modo Padrão, Simplificado e Acessibilidade)', () =>
     expect(screen.getByText('Feijão (1 kg)')).toBeDefined();
 
     const searchInput = screen.getByLabelText(
-      /buscar produto por nome ou código/i,
+      /buscar produto por nome/i,
     );
     fireEvent.change(searchInput, {
       target: { value: 'Feijão' },
@@ -87,7 +81,7 @@ describe('Feature Produtos (Modo Padrão, Simplificado e Acessibilidade)', () =>
     expect(screen.getByText('Feijão (1 kg)')).toBeDefined();
   });
 
-  it('exibe os 4 cards principais no Modo Simplificado', async () => {
+  it('exibe as 3 ações principais no Modo Simplificado (sem exclusão)', async () => {
     localStorage.setItem(
       'estoque-senior-interface-mode',
       'simplified',
@@ -108,21 +102,20 @@ describe('Feature Produtos (Modo Padrão, Simplificado e Acessibilidade)', () =>
       screen.getByText('Ver lista de produtos'),
     ).toBeDefined();
     expect(screen.getByText('Editar produto')).toBeDefined();
-    expect(screen.getByText('Excluir produto')).toBeDefined();
+    expect(screen.queryByText('Excluir produto')).toBeNull();
   });
 
-  it('valida campos obrigatórios e cadastra produto via API', async () => {
+  it('valida campos obrigatórios e cadastra produto enviando estoqueMinimo', async () => {
     localStorage.setItem(
       'estoque-senior-interface-mode',
       'standard',
     );
     vi.mocked(productService.createProduct).mockResolvedValue({
       id: 3,
-      codigo: 'P003',
       nome: 'Café (500 g)',
-      categoria: 'Alimentos',
       precoVenda: 12.9,
       quantidadeEstoque: 10,
+      estoqueMinimo: 4,
     });
 
     render(
@@ -146,9 +139,6 @@ describe('Feature Produtos (Modo Padrão, Simplificado e Acessibilidade)', () =>
       screen.getByLabelText(/nome do produto/i),
       { target: { value: 'Café (500 g)' } },
     );
-    fireEvent.change(screen.getByLabelText(/categoria/i), {
-      target: { value: 'Alimentos' },
-    });
     fireEvent.change(
       screen.getByLabelText(/preço de venda/i),
       { target: { value: '12,90' } },
@@ -157,20 +147,22 @@ describe('Feature Produtos (Modo Padrão, Simplificado e Acessibilidade)', () =>
       screen.getByLabelText(/quantidade em estoque/i),
       { target: { value: '10' } },
     );
+    fireEvent.change(
+      screen.getByLabelText(/estoque mínimo/i),
+      { target: { value: '4' } },
+    );
 
     fireEvent.click(submitButton);
 
     await waitFor(() => {
       expect(
         productService.createProduct,
-      ).toHaveBeenCalledWith(
-        expect.objectContaining({
-          nome: 'Café (500 g)',
-          categoria: 'Alimentos',
-          precoVenda: 12.9,
-          quantidadeEstoque: 10,
-        }),
-      );
+      ).toHaveBeenCalledWith({
+        nome: 'Café (500 g)',
+        precoVenda: 12.9,
+        quantidadeEstoque: 10,
+        estoqueMinimo: 4,
+      });
     });
   });
 });

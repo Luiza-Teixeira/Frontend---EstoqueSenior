@@ -15,32 +15,15 @@ import { ApiError } from '../../../services/api';
 import {
   createProduct,
   getProductById,
-  listProducts,
   updateProduct,
 } from '../services/product-service';
-import { PRODUCT_CATEGORIES } from '../types/product';
 import '../styles/products.css';
 
 interface FormErrors {
-  codigo?: string;
   nome?: string;
-  categoria?: string;
   precoVenda?: string;
   quantidadeEstoque?: string;
-}
-
-function generateNextCode(existingCodes: string[]) {
-  const numbers = existingCodes
-    .map((code) => {
-      const match = code.match(/(\d+)/);
-      return match ? Number(match[1]) : 0;
-    })
-    .filter((num) => Number.isFinite(num));
-
-  const nextNumber =
-    (numbers.length > 0 ? Math.max(...numbers) : 0) + 1;
-
-  return `P${String(nextNumber).padStart(3, '0')}`;
+  estoqueMinimo?: string;
 }
 
 function parsePriceInput(rawValue: string): number {
@@ -72,7 +55,7 @@ function CubeFieldIcon() {
   );
 }
 
-function TagFieldIcon() {
+function CurrencyFieldIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -84,8 +67,9 @@ function TagFieldIcon() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" />
-      <circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" />
+      <circle cx="12" cy="12" r="9" />
+      <path d="M14.8 9.2c-.5-.8-1.4-1.2-2.8-1.2-1.6 0-2.6.7-2.6 1.8 0 2.5 5.2 1.2 5.2 3.8 0 1.1-1 1.8-2.6 1.8-1.4 0-2.4-.5-2.9-1.3" />
+      <path d="M12 6.5v11" />
     </svg>
   );
 }
@@ -109,7 +93,7 @@ function BoxesFieldIcon() {
   );
 }
 
-function CurrencyFieldIcon() {
+function AlertFieldIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -121,9 +105,9 @@ function CurrencyFieldIcon() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M14.8 9.2c-.5-.8-1.4-1.2-2.8-1.2-1.6 0-2.6.7-2.6 1.8 0 2.5 5.2 1.2 5.2 3.8 0 1.1-1 1.8-2.6 1.8-1.4 0-2.4-.5-2.9-1.3" />
-      <path d="M12 6.5v11" />
+      <path d="M12 9v4" />
+      <path d="M12 17h.01" />
+      <path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
     </svg>
   );
 }
@@ -135,51 +119,38 @@ export function ProductFormPage() {
   const { mode } = useInterfaceMode();
   const isSimplified = mode === 'simplified';
 
-  const [codigo, setCodigo] = useState('');
   const [nome, setNome] = useState('');
-  const [categoria, setCategoria] = useState('');
   const [precoVenda, setPrecoVenda] = useState('');
   const [quantidadeEstoque, setQuantidadeEstoque] = useState('');
-  const [descricao, setDescricao] = useState('');
+  const [estoqueMinimo, setEstoqueMinimo] = useState('');
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [apiError, setApiError] = useState('');
-  const [isLoadingInitial, setIsLoadingInitial] = useState(true);
+  const [isLoadingInitial, setIsLoadingInitial] = useState(
+    Boolean(id),
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    if (!isEditing || !id) return;
+
     let isMounted = true;
 
-    async function loadInitialData() {
-      try {
-        if (isEditing && id) {
-          const product = await getProductById(id);
-          if (!isMounted) return;
+    getProductById(id)
+      .then((product) => {
+        if (!isMounted) return;
 
-          setCodigo(product.codigo);
-          setNome(product.nome);
-          setCategoria(product.categoria);
-          setPrecoVenda(
-            product.precoVenda.toLocaleString('pt-BR', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            }),
-          );
-          setQuantidadeEstoque(
-            String(product.quantidadeEstoque),
-          );
-          setDescricao(product.descricao ?? '');
-        } else {
-          const products = await listProducts().catch(
-            () => [],
-          );
-          if (!isMounted) return;
-
-          setCodigo(
-            generateNextCode(products.map((p) => p.codigo)),
-          );
-        }
-      } catch (error: unknown) {
+        setNome(product.nome);
+        setPrecoVenda(
+          product.precoVenda.toLocaleString('pt-BR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }),
+        );
+        setQuantidadeEstoque(String(product.quantidadeEstoque));
+        setEstoqueMinimo(String(product.estoqueMinimo));
+      })
+      .catch((error: unknown) => {
         if (!isMounted) return;
 
         if (error instanceof ApiError) {
@@ -189,12 +160,10 @@ export function ProductFormPage() {
             'Não foi possível carregar os dados do produto.',
           );
         }
-      } finally {
+      })
+      .finally(() => {
         if (isMounted) setIsLoadingInitial(false);
-      }
-    }
-
-    loadInitialData();
+      });
 
     return () => {
       isMounted = false;
@@ -204,16 +173,8 @@ export function ProductFormPage() {
   function validateForm(): FormErrors {
     const nextErrors: FormErrors = {};
 
-    if (!isSimplified && !codigo.trim()) {
-      nextErrors.codigo = 'Informe o código do produto.';
-    }
-
     if (!nome.trim()) {
       nextErrors.nome = 'Informe o nome do produto.';
-    }
-
-    if (!categoria.trim()) {
-      nextErrors.categoria = 'Selecione uma categoria.';
     }
 
     const parsedPrice = parsePriceInput(precoVenda);
@@ -236,6 +197,16 @@ export function ProductFormPage() {
         'Informe uma quantidade em estoque válida (0 ou mais).';
     }
 
+    const parsedMinimum = Number(estoqueMinimo);
+    if (
+      estoqueMinimo.trim() === '' ||
+      !Number.isInteger(parsedMinimum) ||
+      parsedMinimum < 0
+    ) {
+      nextErrors.estoqueMinimo =
+        'Informe um estoque mínimo válido (0 ou mais).';
+    }
+
     return nextErrors;
   }
 
@@ -251,12 +222,10 @@ export function ProductFormPage() {
     }
 
     const payload = {
-      codigo: codigo.trim() || `P${Date.now().toString().slice(-3)}`,
       nome: nome.trim(),
-      categoria: categoria.trim(),
       precoVenda: parsePriceInput(precoVenda),
       quantidadeEstoque: Number(quantidadeEstoque),
-      descricao: descricao.trim() || undefined,
+      estoqueMinimo: Number(estoqueMinimo),
     };
 
     setIsSubmitting(true);
@@ -267,7 +236,10 @@ export function ProductFormPage() {
         navigate('/produtos', {
           replace: true,
           state: {
-            feedbackMessage: `Produto "${payload.nome}" atualizado com sucesso.`,
+            feedbackMessage:
+              'Produto "' +
+              payload.nome +
+              '" atualizado com sucesso.',
           },
         });
       } else {
@@ -275,7 +247,10 @@ export function ProductFormPage() {
         navigate('/produtos', {
           replace: true,
           state: {
-            feedbackMessage: `Produto "${payload.nome}" cadastrado com sucesso.`,
+            feedbackMessage:
+              'Produto "' +
+              payload.nome +
+              '" cadastrado com sucesso.',
           },
         });
       }
@@ -336,7 +311,8 @@ export function ProductFormPage() {
 
               <div className="product-field-group">
                 <label htmlFor="simple-product-name">
-                  Nome do produto <span aria-hidden="true">*</span>
+                  Nome do produto{' '}
+                  <span aria-hidden="true">*</span>
                 </label>
                 <input
                   id="simple-product-name"
@@ -374,51 +350,46 @@ export function ProductFormPage() {
 
             <div className="simplified-field-row">
               <div className="simplified-field-badge">
-                <TagFieldIcon />
+                <CurrencyFieldIcon />
               </div>
 
               <div className="product-field-group">
-                <label htmlFor="simple-product-category">
-                  Categoria <span aria-hidden="true">*</span>
+                <label htmlFor="simple-product-price">
+                  Preço de venda (R$){' '}
+                  <span aria-hidden="true">*</span>
                 </label>
-                <select
-                  id="simple-product-category"
+                <input
+                  id="simple-product-price"
                   className="product-input product-input--large"
-                  value={categoria}
+                  type="text"
+                  inputMode="decimal"
+                  value={precoVenda}
                   disabled={isSubmitting}
+                  placeholder="Ex.: 12,90"
                   aria-required="true"
-                  aria-invalid={Boolean(errors.categoria)}
+                  aria-invalid={Boolean(errors.precoVenda)}
                   aria-describedby={
-                    errors.categoria
-                      ? 'simple-category-error'
+                    errors.precoVenda
+                      ? 'simple-price-error'
                       : undefined
                   }
                   onChange={(event) => {
-                    setCategoria(event.target.value);
-                    if (errors.categoria) {
+                    setPrecoVenda(event.target.value);
+                    if (errors.precoVenda) {
                       setErrors((prev) => ({
                         ...prev,
-                        categoria: undefined,
+                        precoVenda: undefined,
                       }));
                     }
                   }}
-                >
-                  <option value="">
-                    Selecione uma categoria
-                  </option>
-                  {PRODUCT_CATEGORIES.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
-                {errors.categoria && (
+                />
+                {errors.precoVenda && (
                   <p
-                    id="simple-category-error"
+                    id="simple-price-error"
                     className="field-error"
                     role="alert"
                   >
-                    {errors.categoria}
+                    {errors.precoVenda}
                   </p>
                 )}
               </div>
@@ -475,46 +446,48 @@ export function ProductFormPage() {
 
             <div className="simplified-field-row">
               <div className="simplified-field-badge">
-                <CurrencyFieldIcon />
+                <AlertFieldIcon />
               </div>
 
               <div className="product-field-group">
-                <label htmlFor="simple-product-price">
-                  Preço de venda (R$){' '}
+                <label htmlFor="simple-product-min-stock">
+                  Estoque mínimo{' '}
                   <span aria-hidden="true">*</span>
                 </label>
                 <input
-                  id="simple-product-price"
+                  id="simple-product-min-stock"
                   className="product-input product-input--large"
-                  type="text"
-                  inputMode="decimal"
-                  value={precoVenda}
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  value={estoqueMinimo}
                   disabled={isSubmitting}
-                  placeholder="Ex.: 12,90"
+                  placeholder="Ex.: 5"
                   aria-required="true"
-                  aria-invalid={Boolean(errors.precoVenda)}
+                  aria-invalid={Boolean(errors.estoqueMinimo)}
                   aria-describedby={
-                    errors.precoVenda
-                      ? 'simple-price-error'
+                    errors.estoqueMinimo
+                      ? 'simple-min-stock-error'
                       : undefined
                   }
                   onChange={(event) => {
-                    setPrecoVenda(event.target.value);
-                    if (errors.precoVenda) {
+                    setEstoqueMinimo(event.target.value);
+                    if (errors.estoqueMinimo) {
                       setErrors((prev) => ({
                         ...prev,
-                        precoVenda: undefined,
+                        estoqueMinimo: undefined,
                       }));
                     }
                   }}
                 />
-                {errors.precoVenda && (
+                {errors.estoqueMinimo && (
                   <p
-                    id="simple-price-error"
+                    id="simple-min-stock-error"
                     className="field-error"
                     role="alert"
                   >
-                    {errors.precoVenda}
+                    {errors.estoqueMinimo}
                   </p>
                 )}
               </div>
@@ -584,45 +557,9 @@ export function ProductFormPage() {
         >
           <div className="product-form-grid">
             <div className="product-field-group">
-              <label htmlFor="product-code">
-                Código do produto <span aria-hidden="true">*</span>
-              </label>
-              <input
-                id="product-code"
-                className="product-input"
-                type="text"
-                value={codigo}
-                disabled={isSubmitting}
-                placeholder="Ex.: P005"
-                aria-required="true"
-                aria-invalid={Boolean(errors.codigo)}
-                aria-describedby={
-                  errors.codigo ? 'code-error' : undefined
-                }
-                onChange={(event) => {
-                  setCodigo(event.target.value);
-                  if (errors.codigo) {
-                    setErrors((prev) => ({
-                      ...prev,
-                      codigo: undefined,
-                    }));
-                  }
-                }}
-              />
-              {errors.codigo && (
-                <p
-                  id="code-error"
-                  className="field-error"
-                  role="alert"
-                >
-                  {errors.codigo}
-                </p>
-              )}
-            </div>
-
-            <div className="product-field-group">
               <label htmlFor="product-name">
-                Nome do produto <span aria-hidden="true">*</span>
+                Nome do produto{' '}
+                <span aria-hidden="true">*</span>
               </label>
               <input
                 id="product-name"
@@ -653,50 +590,6 @@ export function ProductFormPage() {
                   role="alert"
                 >
                   {errors.nome}
-                </p>
-              )}
-            </div>
-
-            <div className="product-field-group">
-              <label htmlFor="product-category">
-                Categoria <span aria-hidden="true">*</span>
-              </label>
-              <select
-                id="product-category"
-                className="product-input"
-                value={categoria}
-                disabled={isSubmitting}
-                aria-required="true"
-                aria-invalid={Boolean(errors.categoria)}
-                aria-describedby={
-                  errors.categoria ? 'category-error' : undefined
-                }
-                onChange={(event) => {
-                  setCategoria(event.target.value);
-                  if (errors.categoria) {
-                    setErrors((prev) => ({
-                      ...prev,
-                      categoria: undefined,
-                    }));
-                  }
-                }}
-              >
-                <option value="">
-                  Selecione uma categoria
-                </option>
-                {PRODUCT_CATEGORIES.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-              {errors.categoria && (
-                <p
-                  id="category-error"
-                  className="field-error"
-                  role="alert"
-                >
-                  {errors.categoria}
                 </p>
               )}
             </div>
@@ -784,20 +677,46 @@ export function ProductFormPage() {
             </div>
 
             <div className="product-field-group">
-              <label htmlFor="product-description">
-                Descrição (opcional)
+              <label htmlFor="product-min-stock">
+                Estoque mínimo{' '}
+                <span aria-hidden="true">*</span>
               </label>
               <input
-                id="product-description"
+                id="product-min-stock"
                 className="product-input"
-                type="text"
-                value={descricao}
+                type="number"
+                min={0}
+                step={1}
+                inputMode="numeric"
+                value={estoqueMinimo}
                 disabled={isSubmitting}
-                placeholder="Ex.: Café torrado e moído, pacote de 500 g"
-                onChange={(event) =>
-                  setDescricao(event.target.value)
+                placeholder="Ex.: 5"
+                aria-required="true"
+                aria-invalid={Boolean(errors.estoqueMinimo)}
+                aria-describedby={
+                  errors.estoqueMinimo
+                    ? 'min-stock-error'
+                    : undefined
                 }
+                onChange={(event) => {
+                  setEstoqueMinimo(event.target.value);
+                  if (errors.estoqueMinimo) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      estoqueMinimo: undefined,
+                    }));
+                  }
+                }}
               />
+              {errors.estoqueMinimo && (
+                <p
+                  id="min-stock-error"
+                  className="field-error"
+                  role="alert"
+                >
+                  {errors.estoqueMinimo}
+                </p>
+              )}
             </div>
           </div>
 

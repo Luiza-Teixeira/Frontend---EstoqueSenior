@@ -6,14 +6,10 @@ import type {
 
 interface RawProduct {
   id: number | string;
-  codigo?: string;
   nome: string;
-  categoria: string;
   precoVenda?: number;
-  preco?: number;
   quantidadeEstoque?: number;
-  estoque?: number;
-  descricao?: string;
+  estoqueMinimo?: number;
 }
 
 interface PaginatedResponse<T> {
@@ -23,21 +19,12 @@ interface PaginatedResponse<T> {
 }
 
 function normalizeProduct(raw: RawProduct): Product {
-  const numericId = Number(raw.id);
-  const fallbackCode = Number.isFinite(numericId)
-    ? `P${String(numericId).padStart(3, '0')}`
-    : String(raw.id);
-
   return {
     id: raw.id,
-    codigo: raw.codigo?.trim() || fallbackCode,
     nome: raw.nome,
-    categoria: raw.categoria,
-    precoVenda: Number(raw.precoVenda ?? raw.preco ?? 0),
-    quantidadeEstoque: Number(
-      raw.quantidadeEstoque ?? raw.estoque ?? 0,
-    ),
-    descricao: raw.descricao ?? '',
+    precoVenda: Number(raw.precoVenda ?? 0),
+    quantidadeEstoque: Number(raw.quantidadeEstoque ?? 0),
+    estoqueMinimo: Number(raw.estoqueMinimo ?? 0),
   };
 }
 
@@ -84,12 +71,4 @@ export async function updateProduct(
     },
   );
   return normalizeProduct(response);
-}
-
-export async function deleteProduct(
-  id: string | number,
-): Promise<void> {
-  await apiRequest<void>(`/produtos/${id}`, {
-    method: 'DELETE',
-  });
 }
