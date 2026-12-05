@@ -1,7 +1,8 @@
 import { apiRequest } from '../../../services/api';
 import type {
+  CreateProductPayload,
   Product,
-  ProductPayload,
+  UpdateProductPayload,
 } from '../types/product';
 
 interface RawProduct {
@@ -50,7 +51,7 @@ export async function getProductById(
 }
 
 export async function createProduct(
-  payload: ProductPayload,
+  payload: CreateProductPayload,
 ): Promise<Product> {
   const response = await apiRequest<RawProduct>('/produtos', {
     method: 'POST',
@@ -61,7 +62,7 @@ export async function createProduct(
 
 export async function updateProduct(
   id: string | number,
-  payload: ProductPayload,
+  payload: UpdateProductPayload,
 ): Promise<Product> {
   const response = await apiRequest<RawProduct>(
     `/produtos/${id}`,

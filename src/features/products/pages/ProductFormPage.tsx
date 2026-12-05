@@ -147,7 +147,6 @@ export function ProductFormPage() {
             maximumFractionDigits: 2,
           }),
         );
-        setQuantidadeEstoque(String(product.quantidadeEstoque));
         setEstoqueMinimo(String(product.estoqueMinimo));
       })
       .catch((error: unknown) => {
@@ -187,14 +186,16 @@ export function ProductFormPage() {
         'Informe um preço de venda maior que zero.';
     }
 
-    const parsedQuantity = Number(quantidadeEstoque);
-    if (
-      quantidadeEstoque.trim() === '' ||
-      !Number.isInteger(parsedQuantity) ||
-      parsedQuantity < 0
-    ) {
-      nextErrors.quantidadeEstoque =
-        'Informe uma quantidade em estoque válida (0 ou mais).';
+    if (!isEditing) {
+      const parsedQuantity = Number(quantidadeEstoque);
+      if (
+        quantidadeEstoque.trim() === '' ||
+        !Number.isInteger(parsedQuantity) ||
+        parsedQuantity < 0
+      ) {
+        nextErrors.quantidadeEstoque =
+          'Informe uma quantidade em estoque válida (0 ou mais).';
+      }
     }
 
     const parsedMinimum = Number(estoqueMinimo);
@@ -221,35 +222,41 @@ export function ProductFormPage() {
       return;
     }
 
-    const payload = {
-      nome: nome.trim(),
-      precoVenda: parsePriceInput(precoVenda),
-      quantidadeEstoque: Number(quantidadeEstoque),
-      estoqueMinimo: Number(estoqueMinimo),
-    };
+    const trimmedName = nome.trim();
+    const parsedPrice = parsePriceInput(precoVenda);
+    const parsedMinimum = Number(estoqueMinimo);
 
     setIsSubmitting(true);
 
     try {
       if (isEditing && id) {
-        await updateProduct(id, payload);
+        await updateProduct(id, {
+          nome: trimmedName,
+          precoVenda: parsedPrice,
+          estoqueMinimo: parsedMinimum,
+        });
         navigate('/produtos', {
           replace: true,
           state: {
             feedbackMessage:
               'Produto "' +
-              payload.nome +
+              trimmedName +
               '" atualizado com sucesso.',
           },
         });
       } else {
-        await createProduct(payload);
+        await createProduct({
+          nome: trimmedName,
+          precoVenda: parsedPrice,
+          quantidadeEstoque: Number(quantidadeEstoque),
+          estoqueMinimo: parsedMinimum,
+        });
         navigate('/produtos', {
           replace: true,
           state: {
             feedbackMessage:
               'Produto "' +
-              payload.nome +
+              trimmedName +
               '" cadastrado com sucesso.',
           },
         });
@@ -395,54 +402,56 @@ export function ProductFormPage() {
               </div>
             </div>
 
-            <div className="simplified-field-row">
-              <div className="simplified-field-badge">
-                <BoxesFieldIcon />
-              </div>
+            {!isEditing && (
+              <div className="simplified-field-row">
+                <div className="simplified-field-badge">
+                  <BoxesFieldIcon />
+                </div>
 
-              <div className="product-field-group">
-                <label htmlFor="simple-product-stock">
-                  Quantidade em estoque{' '}
-                  <span aria-hidden="true">*</span>
-                </label>
-                <input
-                  id="simple-product-stock"
-                  className="product-input product-input--large"
-                  type="number"
-                  min={0}
-                  step={1}
-                  inputMode="numeric"
-                  value={quantidadeEstoque}
-                  disabled={isSubmitting}
-                  placeholder="Ex.: 10"
-                  aria-required="true"
-                  aria-invalid={Boolean(errors.quantidadeEstoque)}
-                  aria-describedby={
-                    errors.quantidadeEstoque
-                      ? 'simple-stock-error'
-                      : undefined
-                  }
-                  onChange={(event) => {
-                    setQuantidadeEstoque(event.target.value);
-                    if (errors.quantidadeEstoque) {
-                      setErrors((prev) => ({
-                        ...prev,
-                        quantidadeEstoque: undefined,
-                      }));
+                <div className="product-field-group">
+                  <label htmlFor="simple-product-stock">
+                    Quantidade em estoque{' '}
+                    <span aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="simple-product-stock"
+                    className="product-input product-input--large"
+                    type="number"
+                    min={0}
+                    step={1}
+                    inputMode="numeric"
+                    value={quantidadeEstoque}
+                    disabled={isSubmitting}
+                    placeholder="Ex.: 10"
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.quantidadeEstoque)}
+                    aria-describedby={
+                      errors.quantidadeEstoque
+                        ? 'simple-stock-error'
+                        : undefined
                     }
-                  }}
-                />
-                {errors.quantidadeEstoque && (
-                  <p
-                    id="simple-stock-error"
-                    className="field-error"
-                    role="alert"
-                  >
-                    {errors.quantidadeEstoque}
-                  </p>
-                )}
+                    onChange={(event) => {
+                      setQuantidadeEstoque(event.target.value);
+                      if (errors.quantidadeEstoque) {
+                        setErrors((prev) => ({
+                          ...prev,
+                          quantidadeEstoque: undefined,
+                        }));
+                      }
+                    }}
+                  />
+                  {errors.quantidadeEstoque && (
+                    <p
+                      id="simple-stock-error"
+                      className="field-error"
+                      role="alert"
+                    >
+                      {errors.quantidadeEstoque}
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="simplified-field-row">
               <div className="simplified-field-badge">
@@ -633,48 +642,50 @@ export function ProductFormPage() {
               )}
             </div>
 
-            <div className="product-field-group">
-              <label htmlFor="product-stock">
-                Quantidade em estoque{' '}
-                <span aria-hidden="true">*</span>
-              </label>
-              <input
-                id="product-stock"
-                className="product-input"
-                type="number"
-                min={0}
-                step={1}
-                inputMode="numeric"
-                value={quantidadeEstoque}
-                disabled={isSubmitting}
-                placeholder="Ex.: 10"
-                aria-required="true"
-                aria-invalid={Boolean(errors.quantidadeEstoque)}
-                aria-describedby={
-                  errors.quantidadeEstoque
-                    ? 'stock-error'
-                    : undefined
-                }
-                onChange={(event) => {
-                  setQuantidadeEstoque(event.target.value);
-                  if (errors.quantidadeEstoque) {
-                    setErrors((prev) => ({
-                      ...prev,
-                      quantidadeEstoque: undefined,
-                    }));
+            {!isEditing && (
+              <div className="product-field-group">
+                <label htmlFor="product-stock">
+                  Quantidade em estoque{' '}
+                  <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="product-stock"
+                  className="product-input"
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  value={quantidadeEstoque}
+                  disabled={isSubmitting}
+                  placeholder="Ex.: 10"
+                  aria-required="true"
+                  aria-invalid={Boolean(errors.quantidadeEstoque)}
+                  aria-describedby={
+                    errors.quantidadeEstoque
+                      ? 'stock-error'
+                      : undefined
                   }
-                }}
-              />
-              {errors.quantidadeEstoque && (
-                <p
-                  id="stock-error"
-                  className="field-error"
-                  role="alert"
-                >
-                  {errors.quantidadeEstoque}
-                </p>
-              )}
-            </div>
+                  onChange={(event) => {
+                    setQuantidadeEstoque(event.target.value);
+                    if (errors.quantidadeEstoque) {
+                      setErrors((prev) => ({
+                        ...prev,
+                        quantidadeEstoque: undefined,
+                      }));
+                    }
+                  }}
+                />
+                {errors.quantidadeEstoque && (
+                  <p
+                    id="stock-error"
+                    className="field-error"
+                    role="alert"
+                  >
+                    {errors.quantidadeEstoque}
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className="product-field-group">
               <label htmlFor="product-min-stock">
