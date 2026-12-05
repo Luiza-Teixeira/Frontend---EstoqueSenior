@@ -1,5 +1,6 @@
 
 import { useEffect, useRef } from 'react';
+
 import type {
   SaleItem,
   PaymentMethod,
@@ -16,8 +17,6 @@ interface SaleConfirmationProps {
 }
 
 export function SaleConfirmation({
-  cliente,
-  pagamento,
   itens,
   onConfirm,
   onCancel,
@@ -28,16 +27,28 @@ export function SaleConfirmation({
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    dialog?.showModal();
+
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
 
     return () => {
-      dialog?.close();
+      if (dialog?.open) {
+        dialog.close();
+      }
     };
   }, []);
 
+  const currency = (value: number) =>
+    value.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    });
+
   const total = itens.reduce(
     (sum, item) =>
-      sum + Math.round(item.produto.precoVenda * 100) *
+      sum +
+      Math.round(item.produto.precoVenda * 100) *
         item.quantidade,
     0,
   ) / 100;
@@ -59,40 +70,42 @@ export function SaleConfirmation({
         Confirmar venda
       </h2>
 
-      <p>Confira as informações antes de finalizar.</p>
+      <p>
+        Confira os produtos e o valor total antes de
+        finalizar a venda.
+      </p>
 
       <div className="sale-confirmation-info">
-        <p>
-          <strong>Cliente:</strong>{' '}
-          {cliente || 'Não informado'}
-        </p>
-
-        <p>
-          <strong>Pagamento:</strong> {pagamento}
-        </p>
+        <strong>Produtos da venda:</strong>
 
         <ul>
           {itens.map((item) => (
             <li key={item.produto.id}>
               {item.produto.nome} × {item.quantidade}
+              {' — '}
+              {currency(
+                (Math.round(item.produto.precoVenda * 100) *
+                  item.quantidade) / 100,
+              )}
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="sale-total">
+      <div className="sale-total" aria-live="polite">
         <strong>Total</strong>
-        <strong>
-          {total.toLocaleString('pt-BR', {
-            style: 'currency',
-            currency: 'BRL',
-          })}
-        </strong>
+        <strong>{currency(total)}</strong>
       </div>
 
       {error && (
         <p className="sale-error" role="alert">
           {error}
+        </p>
+      )}
+
+      {submitting && (
+        <p role="status">
+          Registrando venda no servidor...
         </p>
       )}
 
@@ -109,10 +122,12 @@ export function SaleConfirmation({
         <button
           type="button"
           className="sales-primary-button"
-          disabled={submitting}
+          disabled={submitting || itens.length === 0}
           onClick={onConfirm}
         >
-          {submitting ? 'Registrando...' : 'Confirmar venda'}
+          {submitting
+            ? 'Registrando...'
+            : 'Confirmar venda'}
         </button>
       </div>
     </dialog>

@@ -1,63 +1,56 @@
 
-import { salesMock } from '../mocks/sales-mock';
-import { productsMock } from '../mocks/products-mock';
+import { apiRequest } from '../../../services/api';
+
 import type {
+  Product,
   Sale,
   SaleItem,
-  PaymentMethod,
+  SaleApiResponse,
+  SaleRequest,
 } from '../types/sale';
 
-const STORAGE_KEY = 'estoque-senior-demo-sales';
-
-function getSavedSales(): Sale[] {
-  try {
-    const data = sessionStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch {
-    return [];
-  }
+function normalizeSale(sale: SaleApiResponse): Sale {
+  return {
+    id: sale.id,
+    data: sale.dataHora.substring(0, 10),
+    dataHora: sale.dataHora,
+    valorTotal: sale.valorTotal,
+    cliente: 'Não informado',
+    pagamento: 'Não informado',
+    itens: sale.itens,
+  };
 }
 
-export function getSales(): Sale[] {
-  return [...getSavedSales(), ...salesMock];
+// Buscar todas as vendas
+export async function getSales(): Promise<Sale[]> {
+  const response = await apiRequest<SaleApiResponse[]>(
+    '/vendas',
+  );
+
+  return response.map(normalizeSale);
 }
 
-export function getProducts() {
-  const savedSales = getSavedSales();
-
-  return productsMock.map((product) => {
-    const soldQuantity = savedSales.reduce(
-      (total, sale) =>
-        total +
-        (sale.itens ?? [])
-          .filter((item) => item.produto.id === product.id)
-          .reduce((sum, item) => sum + item.quantidade, 0),
-      0,
-    );
-
-    return {
-      ...product,
-      quantidadeEstoque:
-        product.quantidadeEstoque - soldQuantity,
-    };
-  });
+// Buscar produtos cadastrados no backend
+export async function getProducts(): Promise<Product[]> {
+  return apiRequest<Product[]>('/produtos');
 }
 
-export function createSale(
-  cliente: string,
-  pagamento: PaymentMethod,
+// Consultar uma venda pelo ID
+export async function getSaleById(id: number): Promise<Sale> {
+  const response = await apiRequest<SaleApiResponse>(
+    `/vendas/${id}`,
+  );
+
+  return normalizeSale(response);
+}
+
+// Registrar uma venda
+export async function createSale(
   itens: SaleItem[],
-): Sale {
+): Promise<Sale> {
   if (itens.length === 0) {
     throw new Error('Adicione pelo menos um produto.');
   }
-
-  if (!['Cartão', 'Pix', 'Dinheiro'].includes(pagamento)) {
-    throw new Error('Selecione uma forma de pagamento.');
-  }
-
-  const products = getProducts();
-  const quantities = new Map<number, number>();
 
   for (const item of itens) {
     if (
@@ -66,53 +59,22 @@ export function createSale(
     ) {
       throw new Error('Quantidade inválida.');
     }
-
-    quantities.set(
-      item.produto.id,
-      (quantities.get(item.produto.id) ?? 0) +
-        item.quantidade,
-    );
   }
 
-  for (const [id, quantity] of quantities) {
-    const product = products.find((p) => p.id === id);
-
-    if (!product || quantity > product.quantidadeEstoque) {
-      throw new Error('Estoque insuficiente para a venda.');
-    }
-  }
-
-  const normalizedItems = Array.from(
-    quantities,
-    ([id, quantidade]) => ({
-      produto: products.find((p) => p.id === id)!,
-      quantidade,
-    }),
-  );
-
-  const existingSales = getSales();
-
-  const valorTotal = normalizedItems.reduce(
-    (total, item) =>
-      total +
-      Math.round(item.produto.precoVenda * 100) *
-        item.quantidade,
-    0,
-  ) / 100;
-
-  const sale: Sale = {
-    id: Math.max(0, ...existingSales.map((s) => s.id)) + 1,
-    cliente: cliente || 'Não informado',
-    pagamento,
-    data: new Date().toLocaleDateString('sv-SE'),
-    valorTotal,
-    itens: normalizedItems,
+  const body: SaleRequest = {
+    itens: itens.map((item) => ({
+      produtoId: item.produto.id,
+      quantidade: item.quantidade,
+    })),
   };
 
-  sessionStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify([sale, ...getSavedSales()]),
+  const response = await apiRequest<SaleApiResponse>(
+    '/vendas',
+    {
+      method: 'POST',
+      body: JSON.stringify(body),
+    },
   );
 
-  return sale;
+  return normalizeSale(response);
 }

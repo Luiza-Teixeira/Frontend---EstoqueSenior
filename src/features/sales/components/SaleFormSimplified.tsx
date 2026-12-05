@@ -1,27 +1,41 @@
 
 import { useState } from 'react';
-import { customersMock } from '../mocks/products-mock';
+
 import { QuantityControl } from './QuantityControl';
 import type { SaleFormProps } from './SaleFormStandard';
-import type { PaymentMethod } from '../types/sale';
 
 export function SaleFormSimplified({
   products,
   onCancel,
   onReview,
 }: SaleFormProps) {
-  const [cliente, setCliente] = useState('');
   const [productId, setProductId] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const [payment, setPayment] =
-    useState<PaymentMethod | ''>('');
   const [error, setError] = useState('');
 
   const product = products.find(
     (p) => p.id === Number(productId),
   );
 
-  const total = (product?.precoVenda ?? 0) * quantity;
+  const total =
+    (Math.round((product?.precoVenda ?? 0) * 100) *
+      quantity) / 100;
+
+  function updateQuantity(value: number) {
+    setError('');
+
+    if (
+      !product ||
+      !Number.isInteger(value) ||
+      value < 1 ||
+      value > product.quantidadeEstoque
+    ) {
+      setError('Quantidade indisponível no estoque.');
+      return;
+    }
+
+    setQuantity(value);
+  }
 
   function reviewSale() {
     if (!product) {
@@ -30,6 +44,7 @@ export function SaleFormSimplified({
     }
 
     if (
+      !Number.isInteger(quantity) ||
       quantity <= 0 ||
       quantity > product.quantidadeEstoque
     ) {
@@ -37,14 +52,11 @@ export function SaleFormSimplified({
       return;
     }
 
-    if (!payment) {
-      setError('Escolha uma forma de pagamento.');
-      return;
-    }
-
     setError('');
 
-    onReview(cliente, payment, [
+    // Compatibilidade temporária com SaleFormProps.
+    // Cliente e pagamento não são enviados à API.
+    onReview('', 'Dinheiro', [
       {
         produto: product,
         quantidade: quantity,
@@ -70,20 +82,8 @@ export function SaleFormSimplified({
         <label className="sale-field">
           <span>Cliente (opcional)</span>
 
-          <select
-            value={cliente}
-            onChange={(e) => setCliente(e.target.value)}
-          >
-            <option value="">Selecione um cliente</option>
-
-            {customersMock.map((customer) => (
-              <option
-                key={customer.id}
-                value={customer.nome}
-              >
-                {customer.nome}
-              </option>
-            ))}
+          <select disabled>
+            <option>Indisponível na API atual</option>
           </select>
         </label>
       </div>
@@ -112,7 +112,11 @@ export function SaleFormSimplified({
               setError('');
             }}
           >
-            <option value="">Selecione o produto</option>
+            <option value="">
+              {products.length
+                ? 'Selecione o produto'
+                : 'Nenhum produto disponível'}
+            </option>
 
             {products.map((item) => (
               <option
@@ -125,6 +129,9 @@ export function SaleFormSimplified({
                   style: 'currency',
                   currency: 'BRL',
                 })}
+                {item.quantidadeEstoque <= 0
+                  ? ' (Sem estoque)'
+                  : ''}
               </option>
             ))}
           </select>
@@ -148,13 +155,23 @@ export function SaleFormSimplified({
 
           <QuantityControl
             value={quantity}
-            max={product?.quantidadeEstoque ?? 1}
-            onChange={setQuantity}
+            max={Math.max(
+              1,
+              product?.quantidadeEstoque ?? 1,
+            )}
+            label="Quantidade do produto"
+            onChange={updateQuantity}
           />
 
           {product && (
             <small>
               {product.quantidadeEstoque} unidades disponíveis
+            </small>
+          )}
+
+          {!product && (
+            <small>
+              Selecione um produto primeiro.
             </small>
           )}
         </div>
@@ -168,30 +185,29 @@ export function SaleFormSimplified({
             stroke="currentColor"
             strokeWidth="1.8"
           >
-            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <rect
+              x="2"
+              y="4"
+              width="20"
+              height="16"
+              rx="3"
+            />
             <path d="M2 9h20M6 15h5" />
           </svg>
         </span>
 
         <label className="sale-field">
-          <span>Forma de pagamento *</span>
+          <span>Forma de pagamento</span>
 
-          <select
-            value={payment}
-            onChange={(e) =>
-              setPayment(e.target.value as PaymentMethod | '')
-            }
-          >
-            <option value="">Selecione</option>
-            <option value="Cartão">Cartão</option>
-            <option value="Pix">Pix</option>
-            <option value="Dinheiro">Dinheiro</option>
+          <select disabled>
+            <option>Indisponível na API atual</option>
           </select>
         </label>
       </div>
 
       <div className="sale-total" aria-live="polite">
         <strong>Total da venda</strong>
+
         <strong>
           {total.toLocaleString('pt-BR', {
             style: 'currency',

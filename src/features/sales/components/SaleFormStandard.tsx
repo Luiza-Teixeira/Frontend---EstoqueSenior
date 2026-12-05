@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
-import { customersMock } from '../mocks/products-mock';
 import { QuantityControl } from './QuantityControl';
+
 import type {
   Product,
   SaleItem,
@@ -23,9 +23,6 @@ export function SaleFormStandard({
   onCancel,
   onReview,
 }: SaleFormProps) {
-  const [cliente, setCliente] = useState('');
-  const [pagamento, setPagamento] =
-    useState<PaymentMethod | ''>('');
   const [search, setSearch] = useState('');
   const [productId, setProductId] = useState('');
   const [items, setItems] = useState<SaleItem[]>([]);
@@ -42,13 +39,14 @@ export function SaleFormStandard({
 
     return (
       product.nome.toLowerCase().includes(term) ||
-      product.codigo.toLowerCase().includes(term)
+      String(product.id).includes(term)
     );
   });
 
   const total = items.reduce(
     (sum, item) =>
-      sum + Math.round(item.produto.precoVenda * 100) *
+      sum +
+      Math.round(item.produto.precoVenda * 100) *
         item.quantidade,
     0,
   ) / 100;
@@ -83,14 +81,20 @@ export function SaleFormStandard({
       setItems((old) =>
         old.map((item) =>
           item.produto.id === product.id
-            ? { ...item, quantidade: item.quantidade + 1 }
+            ? {
+                ...item,
+                quantidade: item.quantidade + 1,
+              }
             : item,
         ),
       );
     } else {
       setItems((old) => [
         ...old,
-        { produto: product, quantidade: 1 },
+        {
+          produto: product,
+          quantidade: 1,
+        },
       ]);
     }
 
@@ -101,16 +105,33 @@ export function SaleFormStandard({
   function updateQuantity(id: number, quantity: number) {
     setError('');
 
+    const product = products.find((p) => p.id === id);
+
+    if (
+      !product ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > product.quantidadeEstoque
+    ) {
+      setError('Quantidade inválida ou estoque insuficiente.');
+      return;
+    }
+
     setItems((old) =>
       old.map((item) =>
         item.produto.id === id
-          ? { ...item, quantidade: quantity }
+          ? {
+              ...item,
+              quantidade: quantity,
+            }
           : item,
       ),
     );
   }
 
   function removeProduct(id: number) {
+    setError('');
+
     setItems((old) =>
       old.filter((item) => item.produto.id !== id),
     );
@@ -122,13 +143,30 @@ export function SaleFormStandard({
       return;
     }
 
-    if (!pagamento) {
-      setError('Selecione a forma de pagamento.');
-      return;
+    for (const item of items) {
+      const product = products.find(
+        (p) => p.id === item.produto.id,
+      );
+
+      if (
+        !product ||
+        !Number.isInteger(item.quantidade) ||
+        item.quantidade < 1 ||
+        item.quantidade > product.quantidadeEstoque
+      ) {
+        setError(
+          `Quantidade inválida ou estoque insuficiente para ${item.produto.nome}.`,
+        );
+
+        return;
+      }
     }
 
     setError('');
-    onReview(cliente, pagamento, items);
+
+    // Compatibilidade temporária com a assinatura do componente.
+    // Cliente e pagamento não são enviados à API atual.
+    onReview('', 'Dinheiro', items);
   }
 
   return (
@@ -137,33 +175,16 @@ export function SaleFormStandard({
         <label className="sale-field">
           <span>Cliente (opcional)</span>
 
-          <select
-            value={cliente}
-            onChange={(e) => setCliente(e.target.value)}
-          >
-            <option value="">Selecione um cliente</option>
-
-            {customersMock.map((customer) => (
-              <option key={customer.id} value={customer.nome}>
-                {customer.nome}
-              </option>
-            ))}
+          <select disabled>
+            <option>Indisponível na API atual</option>
           </select>
         </label>
 
         <label className="sale-field">
-          <span>Forma de pagamento *</span>
+          <span>Forma de pagamento</span>
 
-          <select
-            value={pagamento}
-            onChange={(e) =>
-              setPagamento(e.target.value as PaymentMethod | '')
-            }
-          >
-            <option value="">Selecione</option>
-            <option value="Cartão">Cartão</option>
-            <option value="Pix">Pix</option>
-            <option value="Dinheiro">Dinheiro</option>
+          <select disabled>
+            <option>Indisponível na API atual</option>
           </select>
         </label>
       </div>
@@ -174,8 +195,8 @@ export function SaleFormStandard({
         <div className="sale-product-search">
           <input
             type="search"
-            placeholder="Buscar produto por nome ou código"
-            aria-label="Buscar produto por nome ou código"
+            placeholder="Buscar produto por nome ou ID"
+            aria-label="Buscar produto por nome ou ID"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -186,7 +207,9 @@ export function SaleFormStandard({
           <select
             aria-label="Selecionar produto"
             value={productId}
-            onChange={(e) => setProductId(e.target.value)}
+            onChange={(e) =>
+              setProductId(e.target.value)
+            }
           >
             <option value="">
               {filteredProducts.length
@@ -238,7 +261,10 @@ export function SaleFormStandard({
                       max={item.produto.quantidadeEstoque}
                       label={`Quantidade de ${item.produto.nome}`}
                       onChange={(quantity) =>
-                        updateQuantity(item.produto.id, quantity)
+                        updateQuantity(
+                          item.produto.id,
+                          quantity,
+                        )
                       }
                     />
                   </td>
@@ -249,7 +275,8 @@ export function SaleFormStandard({
 
                   <td>
                     {currency(
-                      item.produto.precoVenda * item.quantidade,
+                      item.produto.precoVenda *
+                        item.quantidade,
                     )}
                   </td>
 

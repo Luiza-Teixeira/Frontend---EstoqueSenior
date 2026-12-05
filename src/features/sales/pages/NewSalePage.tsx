@@ -1,12 +1,17 @@
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useInterfaceMode } from '../../../hooks/useInterfaceMode';
 import { SaleFormStandard } from '../components/SaleFormStandard';
 import { SaleFormSimplified } from '../components/SaleFormSimplified';
 import { SaleConfirmation } from '../components/SaleConfirmation';
-import { createSale, getProducts } from '../services/sales-service';
+import {
+  createSale,
+  getProducts,
+} from '../services/sales-service';
+
 import type {
+  Product,
   Sale,
   SaleItem,
   PaymentMethod,
@@ -25,7 +30,11 @@ export function NewSalePage() {
   const navigate = useNavigate();
   const { mode } = useInterfaceMode();
 
-  const [products, setProducts] = useState(getProducts);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [reload, setReload] = useState(0);
+
   const [pendingSale, setPendingSale] =
     useState<PendingSale | null>(null);
 
@@ -38,16 +47,55 @@ export function NewSalePage() {
 
   const isSimplified = mode === 'simplified';
 
+  useEffect(() => {
+    let active = true;
+
+    getProducts()
+      .then((data) => {
+        if (active) {
+          setProducts(data);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setLoadError(
+            err instanceof Error
+              ? err.message
+              : 'Não foi possível carregar os produtos.',
+          );
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [reload]);
+
+  function refreshProducts() {
+    setLoading(true);
+    setLoadError('');
+    setReload((current) => current + 1);
+  }
+
   function reviewSale(
     cliente: string,
     pagamento: PaymentMethod,
     itens: SaleItem[],
   ) {
     setError('');
-    setPendingSale({ cliente, pagamento, itens });
+    setPendingSale({
+      cliente,
+      pagamento,
+      itens,
+    });
   }
 
-  function confirmSale() {
+  async function confirmSale() {
     if (!pendingSale || submissionLock.current) {
       return;
     }
@@ -57,15 +105,10 @@ export function NewSalePage() {
     setError('');
 
     try {
-      const sale = createSale(
-        pendingSale.cliente,
-        pendingSale.pagamento,
-        pendingSale.itens,
-      );
+      const sale = await createSale(pendingSale.itens);
 
       setPendingSale(null);
       setCompletedSale(sale);
-      setProducts(getProducts());
     } catch (err) {
       setError(
         err instanceof Error
@@ -93,8 +136,9 @@ export function NewSalePage() {
           <h1>Venda realizada com sucesso!</h1>
 
           <p>
-            Venda V{String(completedSale.id).padStart(5, '0')}
-            {' '}registrada no ambiente de demonstração.
+            Venda V
+            {String(completedSale.id).padStart(5, '0')}
+            {' '}registrada no servidor.
           </p>
 
           <strong>
@@ -116,7 +160,10 @@ export function NewSalePage() {
             <button
               type="button"
               className="sales-primary-button"
-              onClick={() => setCompletedSale(null)}
+              onClick={() => {
+                setCompletedSale(null);
+                refreshProducts();
+              }}
             >
               Realizar outra venda
             </button>
@@ -139,27 +186,55 @@ export function NewSalePage() {
       <header className="sales-heading">
         <div>
           <h1>Realizar venda</h1>
-
           <p>
             {isSimplified
               ? 'Preencha as informações e finalize a venda.'
-              : 'Adicione os produtos, informe o cliente e finalize a venda.'}
+              : 'Adicione os produtos e finalize a venda.'}
           </p>
         </div>
       </header>
 
-      {isSimplified ? (
-        <SaleFormSimplified
-          products={products}
-          onCancel={cancelSale}
-          onReview={reviewSale}
-        />
-      ) : (
-        <SaleFormStandard
-          products={products}
-          onCancel={cancelSale}
-          onReview={reviewSale}
-        />
+      {loading && (
+        <p className="sales-loading" role="status">
+          Carregando produtos...
+        </p>
+      )}
+
+      {loadError && (
+        <div className="sale-error" role="alert">
+          <p>{loadError}</p>
+
+          <button
+            type="button"
+            className="sales-secondary-button"
+            onClick={refreshProducts}
+          >
+            Tentar novamente
+          </button>
+        </div>
+      )}
+
+      {!loading && !loadError && (
+        <>
+          {products.length === 0 ? (
+            <aside className="sales-tip">
+              Nenhum produto cadastrado.
+              Cadastre produtos antes de realizar uma venda.
+            </aside>
+          ) : isSimplified ? (
+            <SaleFormSimplified
+              products={products}
+              onCancel={cancelSale}
+              onReview={reviewSale}
+            />
+          ) : (
+            <SaleFormStandard
+              products={products}
+              onCancel={cancelSale}
+              onReview={reviewSale}
+            />
+          )}
+        </>
       )}
 
       {pendingSale && (

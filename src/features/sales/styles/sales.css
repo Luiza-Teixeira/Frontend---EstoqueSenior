@@ -319,3 +319,103 @@ html[data-high-contrast='true'] .sales-detail-button {
 html[data-high-contrast='true'] .sales-action-arrow {
   color: #ffd600;
 }
+
+
+/* Paginação das vendas */
+
+.sales-pagination-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+
+.sales-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sales-pagination button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid #c5d0db;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: #084b88;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sales-pagination button.active {
+  background: #084b88;
+  border-color: #084b88;
+  color: #ffffff;
+}
+
+.sales-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sales-pagination button:focus-visible {
+  outline: 3px solid #2876ad;
+  outline-offset: 3px;
+}
+
+/* Carregamento */
+
+.sales-loading {
+  padding: 2rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Campos indisponíveis */
+
+.sale-field select:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+  background: #e9eef3;
+  color: #40576b;
+}
+
+/* Detalhes */
+
+.sales-details {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.sales-details .sales-secondary-button {
+  justify-self: end;
+}
+
+/* Alto contraste */
+
+html[data-high-contrast='true'] .sales-pagination button,
+html[data-high-contrast='true'] .sale-field select:disabled {
+  background: #000;
+  border-color: #fff;
+  color: #fff;
+}
+
+html[data-high-contrast='true'] .sales-pagination button.active {
+  background: #ffd600;
+  color: #000;
+}
+
+/* Responsividade */
+
+@media (max-width: 600px) {
+  .sales-pagination-footer {
+    flex-direction: column;
+    align-items: center;
+  }
+}
