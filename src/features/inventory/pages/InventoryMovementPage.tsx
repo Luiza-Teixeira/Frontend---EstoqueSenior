@@ -1,29 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useInterfaceMode } from '../../../hooks/useInterfaceMode';
 import type { StockItem } from '../types/inventory';
-import { listStock, updateProductStock } from '../services/inventory-service';
+import { listStock, registerStockEntry } from '../services/inventory-service';
 import '../styles/inventory.css';
 
 interface FieldErrors {
   product?: string;
   quantity?: string;
-  date?: string;
-  direction?: string;
-  observation?: string;
-}
-
-function localToday() {
-  const now = new Date();
-  const offset = now.getTimezoneOffset();
-  return new Date(now.getTime() - offset * 60_000).toISOString().slice(0, 10);
+  unitCost?: string;
 }
 
 export function InventoryMovementPage() {
-  const { movement } = useParams();
-  const isEntry = movement === 'entrada';
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const { mode } = useInterfaceMode();
   const isSimplified = mode === 'simplified';
 
@@ -31,11 +20,9 @@ export function InventoryMovementPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [reload, setReload] = useState(0);
-  const [productId, setProductId] = useState(searchParams.get('produto') ?? '');
+  const [productId, setProductId] = useState('');
   const [quantity, setQuantity] = useState('');
-  const [date, setDate] = useState(localToday());
-  const [direction, setDirection] = useState<'add' | 'subtract'>('add');
-  const [observation, setObservation] = useState('');
+  const [unitCost, setUnitCost] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -61,40 +48,20 @@ export function InventoryMovementPage() {
     if (quantity.trim() === '' || !Number.isInteger(value) || value <= 0) {
       next.quantity = 'Informe uma quantidade inteira maior que zero.';
     }
-
-    if (isEntry) {
-      if (!date) {
-        next.date = 'Informe a data da entrada.';
-      } else {
-        const parsed = new Date(`${date}T00:00:00`);
-        if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
-          next.date = 'Informe uma data válida.';
-        } else if (parsed.getTime() > new Date().setHours(23, 59, 59, 999)) {
-          next.date = 'A data da entrada não pode ser futura.';
-        }
-      }
-    } else {
-      if (direction !== 'add' && direction !== 'subtract') {
-        next.direction = 'Selecione a direção do ajuste.';
-      }
-      if (observation.trim() === '') {
-        next.observation = 'Informe uma justificativa para o ajuste.';
-      }
-    }
-
-    if (productId && quantity.trim() && !isEntry && direction === 'subtract') {
-      const product = products.find((item) => String(item.id) === productId);
-      const value = Number(quantity);
-      if (product && Number.isInteger(value) && value > product.quantidadeEstoque) {
-        next.quantity = 'A quantidade não pode deixar o estoque negativo.';
-      }
+    const parsedCost = Number(unitCost.replace(',', '.'));
+    if (
+      unitCost.trim() === '' ||
+      !Number.isFinite(parsedCost) ||
+      parsedCost <= 0
+    ) {
+      next.unitCost = 'Informe um custo unitário maior que zero.';
     }
 
     return next;
   }
 
   function hasChanges() {
-    return Boolean(productId || quantity || observation || date !== localToday());
+    return Boolean(productId || quantity || unitCost);
   }
 
   function cancel() {
@@ -117,29 +84,26 @@ export function InventoryMovementPage() {
     }
 
     const value = Number(quantity);
-    const nextQuantity = isEntry
-      ? product.quantidadeEstoque + value
-      : direction === 'add'
-        ? product.quantidadeEstoque + value
-        : product.quantidadeEstoque - value;
-
-    if (!isEntry && !window.confirm(
-      `Confirmar ajuste de ${value} unidade${value === 1 ? '' : 's'} ${direction === 'add' ? 'adicionada(s)' : 'retirada(s)'}?\nNova quantidade: ${nextQuantity}.`,
-    )) return;
+    const parsedCost = Number(unitCost.replace(',', '.'));
+    const produtoId = Number(product.id);
+    if (!Number.isInteger(produtoId) || produtoId <= 0) {
+      setSubmitError('O produto selecionado possui um identificador inválido.');
+      return;
+    }
 
     if (submissionLock.current) return;
     submissionLock.current = true;
     setSubmitting(true);
 
     try {
-      await updateProductStock(product, nextQuantity);
-      setSuccess(
-        isEntry
-          ? `Entrada registrada: ${value} unidade${value === 1 ? '' : 's'} de ${product.nome}.`
-          : `Quantidade ajustada: ${product.nome} agora tem ${nextQuantity} unidade${nextQuantity === 1 ? '' : 's'}.`,
-      );
+      await registerStockEntry({
+        produtoId,
+        quantidade: value,
+        custoUnitario: parsedCost,
+      });
+      setSuccess(`Entrada registrada: ${value} unidade${value === 1 ? '' : 's'} de ${product.nome}.`);
       setQuantity('');
-      setObservation('');
+      setUnitCost('');
       setReload((valueToReload) => valueToReload + 1);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Não foi possível salvar a alteração.');
@@ -149,14 +113,14 @@ export function InventoryMovementPage() {
     }
   }
 
-  const title = isEntry ? 'Entrada de mercadoria' : 'Ajustar quantidade';
+  const title = 'Entrada de mercadoria';
 
   return (
     <section className={`inventory-page inventory-movement ${isSimplified ? 'inventory-movement--simplified' : ''}`} aria-labelledby="movement-title">
       <button type="button" className="inventory-back" onClick={cancel}>← Estoque</button>
       <header className="inventory-heading">
         <h1 id="movement-title">{title}</h1>
-        <p>{isEntry ? 'Informe o produto e a quantidade que entrou.' : 'Confirme o produto e a direção da alteração.'}</p>
+        <p>Informe o produto, a quantidade e o custo unitário.</p>
       </header>
 
       {loading && <p className="inventory-status" role="status">Carregando produtos…</p>}
@@ -198,17 +162,6 @@ export function InventoryMovementPage() {
                   {errors.product && <span id="inventory-product-error" className="inventory-field-error">{errors.product}</span>}
                 </div>
 
-                {!isEntry && (
-                  <div className="inventory-field">
-                    <span id="inventory-direction-label">Direção do ajuste *</span>
-                    <div className="inventory-direction" role="radiogroup" aria-labelledby="inventory-direction-label">
-                      <label><input type="radio" name="direction" value="add" checked={direction === 'add'} onChange={() => setDirection('add')} /> Adicionar unidades</label>
-                      <label><input type="radio" name="direction" value="subtract" checked={direction === 'subtract'} onChange={() => setDirection('subtract')} /> Retirar unidades</label>
-                    </div>
-                    {errors.direction && <span className="inventory-field-error">{errors.direction}</span>}
-                  </div>
-                )}
-
                 <div className="inventory-field">
                   <label htmlFor="inventory-quantity">Quantidade *</label>
                   <input
@@ -225,42 +178,27 @@ export function InventoryMovementPage() {
                   {errors.quantity && <span id="inventory-quantity-error" className="inventory-field-error">{errors.quantity}</span>}
                 </div>
 
-                {isEntry && (
-                  <div className="inventory-field">
-                    <label htmlFor="inventory-date">Data da entrada *</label>
-                    <input
-                      id="inventory-date"
-                      type="date"
-                      max={localToday()}
-                      value={date}
-                      aria-invalid={Boolean(errors.date)}
-                      aria-describedby={errors.date ? 'inventory-date-error' : undefined}
-                      onChange={(event) => { setDate(event.target.value); setErrors((current) => ({ ...current, date: undefined })); }}
-                    />
-                    {errors.date && <span id="inventory-date-error" className="inventory-field-error">{errors.date}</span>}
-                  </div>
-                )}
-
-                {!isEntry && (
-                  <div className="inventory-field inventory-field--wide">
-                    <label htmlFor="inventory-observation">Justificativa *</label>
-                    <textarea
-                      id="inventory-observation"
-                      rows={3}
-                      value={observation}
-                      aria-invalid={Boolean(errors.observation)}
-                      aria-describedby={errors.observation ? 'inventory-observation-error' : undefined}
-                      onChange={(event) => { setObservation(event.target.value); setErrors((current) => ({ ...current, observation: undefined })); }}
-                    />
-                    {errors.observation && <span id="inventory-observation-error" className="inventory-field-error">{errors.observation}</span>}
-                  </div>
-                )}
+                <div className="inventory-field">
+                  <label htmlFor="inventory-unit-cost">Custo unitário (R$) *</label>
+                  <input
+                    id="inventory-unit-cost"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    inputMode="decimal"
+                    value={unitCost}
+                    aria-invalid={Boolean(errors.unitCost)}
+                    aria-describedby={errors.unitCost ? 'inventory-unit-cost-error' : undefined}
+                    onChange={(event) => { setUnitCost(event.target.value); setErrors((current) => ({ ...current, unitCost: undefined })); }}
+                  />
+                  {errors.unitCost && <span id="inventory-unit-cost-error" className="inventory-field-error">{errors.unitCost}</span>}
+                </div>
               </div>
 
               <div className="inventory-form-actions">
                 <button type="button" className="inventory-secondary-button" onClick={cancel} disabled={submitting}>Cancelar</button>
                 <button type="submit" className="inventory-primary-button" disabled={submitting}>
-                  {submitting ? 'Salvando…' : isEntry ? 'Registrar entrada' : 'Confirmar ajuste'}
+                  {submitting ? 'Salvando…' : 'Registrar entrada'}
                 </button>
               </div>
             </form>

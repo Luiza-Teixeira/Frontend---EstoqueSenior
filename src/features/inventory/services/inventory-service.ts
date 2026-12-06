@@ -1,6 +1,5 @@
 import { apiRequest } from '../../../services/api';
 import { listProducts } from '../../products/services/product-service';
-import type { Product } from '../../products/types/product';
 import type { StockItem } from '../types/inventory';
 import { getProductCode, getStockSituation } from '../utils/stock';
 
@@ -37,22 +36,17 @@ export async function listStock(): Promise<StockItem[]> {
   );
 }
 
-export async function updateProductStock(
-  product: Product,
-  quantity: number,
-): Promise<StockItem> {
-  const response = await apiRequest<RawStockProduct>(
-    `/produtos/${product.id}`,
-    {
-      method: 'PUT',
-      body: JSON.stringify({
-        nome: product.nome,
-        precoVenda: product.precoVenda,
-        quantidadeEstoque: quantity,
-        estoqueMinimo: product.estoqueMinimo,
-      }),
-    },
-  );
+export interface RegisterStockEntryPayload {
+  produtoId: number;
+  quantidade: number;
+  custoUnitario: number;
+}
 
-  return toStockItem(response);
+export async function registerStockEntry(
+  payload: RegisterStockEntryPayload,
+): Promise<void> {
+  await apiRequest<unknown>('/entradas-mercadoria', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }

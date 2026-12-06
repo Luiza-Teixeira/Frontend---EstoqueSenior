@@ -24,6 +24,15 @@ function EntryIcon() {
   );
 }
 
+function HistoryIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="inventory-card-icon">
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v5l3 2" />
+    </svg>
+  );
+}
+
 export function InventoryPage() {
   const { mode } = useInterfaceMode();
   const navigate = useNavigate();
@@ -91,8 +100,8 @@ export function InventoryPage() {
           <button type="button" className="inventory-action-card" onClick={() => navigate('/estoque?view=lista')}>
             <StockIcon /><strong>Ver estoque</strong><span aria-hidden="true">›</span>
           </button>
-          <button type="button" className="inventory-action-card" onClick={() => navigate('/estoque/ajuste')}>
-            <span className="inventory-action-symbol" aria-hidden="true">±</span><strong>Ajustar quantidade</strong><span aria-hidden="true">›</span>
+          <button type="button" className="inventory-action-card" onClick={() => navigate('/historico')}>
+            <HistoryIcon /><strong>Ver histórico de movimentações</strong><span aria-hidden="true">›</span>
           </button>
           <button type="button" className="inventory-action-card" onClick={() => navigate('/estoque?view=lista&situacao=baixo')}>
             <span className="inventory-action-symbol" aria-hidden="true">!</span><strong>Ver produtos com estoque baixo</strong><span aria-hidden="true">›</span>
@@ -163,14 +172,13 @@ export function InventoryPage() {
                 <div className="inventory-table-card">
                   <div className="inventory-table-scroll">
                     <table className="inventory-table">
-                      <thead><tr><th>Código</th><th>Produto</th><th>Categoria</th><th>Quantidade</th><th>Situação</th><th>Ações</th></tr></thead>
+                      <thead><tr><th>Código</th><th>Produto</th><th>Categoria</th><th>Quantidade</th><th>Situação</th></tr></thead>
                       <tbody>
                         {pageItems.map((product) => (
                           <tr key={product.id}>
                             <td>{product.codigo}</td><td><strong>{product.nome}</strong></td><td>{product.categoria}</td>
                             <td>{product.quantidadeEstoque} un.</td>
                             <td><span className={`inventory-badge inventory-badge--${product.situation}`}>{STOCK_STATUS[product.situation]}</span></td>
-                            <td><Link className="inventory-adjust-link" to={`/estoque/ajuste?produto=${encodeURIComponent(String(product.id))}`}>Ajustar</Link></td>
                           </tr>
                         ))}
                       </tbody>
@@ -184,7 +192,6 @@ export function InventoryPage() {
                       <div><strong>{product.nome}</strong><span>{product.codigo}</span></div>
                       <div className="inventory-simplified-quantity">{product.quantidadeEstoque} un.</div>
                       <span className={`inventory-badge inventory-badge--${product.situation}`}>{STOCK_STATUS[product.situation]}</span>
-                      <Link to={`/estoque/ajuste?produto=${encodeURIComponent(String(product.id))}`}>Ajustar</Link>
                     </li>
                   ))}
                 </ul>

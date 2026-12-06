@@ -37,7 +37,8 @@ export function AppRoutes() {
           <Route path="/produtos/:id/editar" element={<ProductFormPage />} />
 
           <Route path="/estoque" element={<InventoryPage />} />
-          <Route path="/estoque/:movement" element={<InventoryMovementPage />} />
+          <Route path="/estoque/entrada" element={<InventoryMovementPage />} />
+          <Route path="/estoque/ajuste" element={<Navigate to="/estoque" replace />} />
 
         <Route path="/vendas" 
           element={<SalesPage />} />
