@@ -10,6 +10,7 @@ import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
+import { HistoryPage } from '../features/history/pages/HistoryPage';
 import { HomePage } from '../features/home/pages/HomePage';
 import { SettingsPage } from '../features/preferences/pages/SettingsPage';
 import { ProductFormPage } from '../features/products/pages/ProductFormPage';
@@ -52,15 +53,7 @@ export function AppRoutes() {
             }
           />
 
-          <Route
-            path="/historico"
-            element={
-              <PlaceholderPage
-                title="Histórico"
-                description="Histórico de movimentações."
-              />
-            }
-          />
+          <Route path="/historico" element={<HistoryPage />} />
 
           <Route path="/configuracoes" element={<SettingsPage />} />
         </Route>
