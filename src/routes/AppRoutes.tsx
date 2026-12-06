@@ -16,6 +16,8 @@ import { SettingsPage } from '../features/preferences/pages/SettingsPage';
 import { ProductFormPage } from '../features/products/pages/ProductFormPage';
 import { ProductsPage } from '../features/products/pages/ProductsPage';
 import { ProtectedRoute } from './ProtectedRoute';
+import { SalesPage } from '../features/sales/pages/SalesPage';
+import { NewSalePage } from '../features/sales/pages/NewSalePage';
 
 export function AppRoutes() {
   return (
@@ -43,15 +45,10 @@ export function AppRoutes() {
             }
           />
 
-          <Route
-            path="/vendas"
-            element={
-              <PlaceholderPage
-                title="Vendas"
-                description="Registro de vendas."
-              />
-            }
-          />
+        <Route path="/vendas" 
+          element={<SalesPage />} />
+
+          <Route path="/vendas/nova" element={<NewSalePage />} />
 
           <Route path="/historico" element={<HistoryPage />} />
 

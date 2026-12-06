@@ -1,0 +1,357 @@
+
+.sale-form {
+  display: grid;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.sale-back-button {
+  width: fit-content;
+  border: none;
+  background: transparent;
+  color: #084b88;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 0.5rem 0;
+  min-height: 44px;
+}
+
+.sale-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.sale-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sale-field > span {
+  font-weight: 700;
+}
+
+.sale-field input,
+.sale-field select,
+.sale-product-search input,
+.sale-product-search select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border, #c5d0db);
+  border-radius: 0.6rem;
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #082e51);
+  font: inherit;
+}
+
+.sale-products-section {
+  display: grid;
+  gap: 1rem;
+}
+
+.sale-products-section h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.sale-product-search {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.8rem;
+}
+
+.sale-quantity-control {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border: 1px solid var(--color-border, #c5d0db);
+  border-radius: 0.5rem;
+  background: var(--color-surface, #ffffff);
+  overflow: hidden;
+}
+
+.sale-quantity-control button {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: #084b88;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.sale-quantity-control button:hover:not(:disabled) {
+  background: #d8eafb;
+}
+
+.sale-quantity-control button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sale-quantity-control output {
+  min-width: 40px;
+  padding: 0.4rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.sale-remove-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #c62828;
+}
+
+.sale-remove-button:hover {
+  background: #ffe5e5;
+}
+
+.sale-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  border-radius: 0.7rem;
+  background: #d8eafb;
+  color: #082e51;
+  font-size: 1.2rem;
+}
+
+.sale-total strong:last-child {
+  font-size: 1.5rem;
+}
+
+.sale-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.8rem;
+}
+
+.sale-form-actions button {
+  min-width: 180px;
+  min-height: 50px;
+}
+
+.sale-error {
+  padding: 1rem;
+  border: 1px solid #e6a6a6;
+  border-radius: 0.6rem;
+  color: #a61b1b;
+  background: #fff0f0;
+  font-weight: 600;
+}
+
+/* Modo Simplificado */
+
+.sale-form-simplified {
+  gap: 1.5rem;
+}
+
+.sale-simple-row {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 1.2rem;
+  align-items: center;
+}
+
+.sale-field-icon {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  min-height: 65px;
+  padding: 0.8rem;
+  border-radius: 0.8rem;
+  background: #e1effc;
+  color: #084b88;
+}
+
+.sale-field-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+.sale-form-simplified .sale-field > span {
+  font-size: 1.15rem;
+}
+
+.sale-form-simplified select {
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+
+.sale-form-simplified .sale-quantity-control button {
+  width: 52px;
+  height: 52px;
+}
+
+.sale-form-simplified .sale-form-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.sale-form-simplified .sale-form-actions button {
+  width: 100%;
+  min-height: 60px;
+  font-size: 1.1rem;
+}
+
+/* Confirmação */
+
+.sale-confirmation {
+  width: min(520px, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow-y: auto;
+  padding: 1.8rem;
+  border: 1px solid var(--color-border, #c5d0db);
+  border-radius: 1rem;
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #082e51);
+  box-shadow: 0 15px 60px rgb(0 0 0 / 20%);
+}
+
+.sale-confirmation::backdrop {
+  background: rgb(0 15 35 / 55%);
+}
+
+.sale-confirmation h2 {
+  margin: 0 0 0.8rem;
+}
+
+.sale-confirmation-info {
+  margin: 1.2rem 0;
+}
+
+.sale-confirmation .sale-form-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.sale-confirmation .sale-form-actions button {
+  min-width: 0;
+}
+
+/* Venda realizada */
+
+.sale-success {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 1rem;
+  padding: 3rem 1.5rem;
+  border: 1px solid var(--color-border, #c5d0db);
+  border-radius: 1rem;
+  background: var(--color-surface, #ffffff);
+}
+
+.sale-success-icon {
+  display: grid;
+  place-items: center;
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  background: #dcf2d8;
+  color: #246b32;
+  font-size: 2.8rem;
+}
+
+.sale-success h1,
+.sale-success p {
+  margin: 0;
+}
+
+.sale-success > strong {
+  font-size: 2rem;
+}
+
+/* Acessibilidade */
+
+.sale-form button:focus-visible,
+.sale-form input:focus-visible,
+.sale-form select:focus-visible,
+.sale-confirmation button:focus-visible,
+.sale-back-button:focus-visible {
+  outline: 3px solid #2876ad;
+  outline-offset: 3px;
+}
+
+.sale-form-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+html[data-high-contrast='true'] .sale-form select,
+html[data-high-contrast='true'] .sale-form input,
+html[data-high-contrast='true'] .sale-field-icon,
+html[data-high-contrast='true'] .sale-quantity-control,
+html[data-high-contrast='true'] .sale-confirmation,
+html[data-high-contrast='true'] .sale-success,
+html[data-high-contrast='true'] .sale-total,
+html[data-high-contrast='true'] .sale-error {
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+}
+
+html[data-high-contrast='true'] .sale-quantity-control button,
+html[data-high-contrast='true'] .sale-back-button,
+html[data-high-contrast='true'] .sale-remove-button {
+  color: #ffd600;
+}
+
+html[data-high-contrast='true'] .sale-quantity-control button:hover {
+  background: #333333;
+}
+
+/* Responsividade */
+
+@media (max-width: 900px) {
+  .sale-product-search {
+    grid-template-columns: 1fr;
+  }
+
+  .sale-fields-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .sale-form-actions,
+  .sale-form-simplified .sale-form-actions,
+  .sale-confirmation .sale-form-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .sale-form-actions button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sale-simple-row {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 0.7rem;
+  }
+
+  .sale-field-icon {
+    width: 48px;
+    min-height: 48px;
+  }
+
+  .sale-field-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+}
