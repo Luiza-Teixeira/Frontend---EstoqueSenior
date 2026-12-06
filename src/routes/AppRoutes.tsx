@@ -5,7 +5,6 @@ import {
 } from 'react-router-dom';
 
 import { AppLayout } from '../components/layout/AppLayout';
-import { PlaceholderPage } from '../components/ui/PlaceholderPage';
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
@@ -18,6 +17,8 @@ import { ProductsPage } from '../features/products/pages/ProductsPage';
 import { ProtectedRoute } from './ProtectedRoute';
 import { SalesPage } from '../features/sales/pages/SalesPage';
 import { NewSalePage } from '../features/sales/pages/NewSalePage';
+import { InventoryPage } from '../features/inventory/pages/InventoryPage';
+import { InventoryMovementPage } from '../features/inventory/pages/InventoryMovementPage';
 
 export function AppRoutes() {
   return (
@@ -35,15 +36,9 @@ export function AppRoutes() {
           <Route path="/produtos/novo" element={<ProductFormPage />} />
           <Route path="/produtos/:id/editar" element={<ProductFormPage />} />
 
-          <Route
-            path="/estoque"
-            element={
-              <PlaceholderPage
-                title="Estoque"
-                description="Consulta e movimentação de estoque."
-              />
-            }
-          />
+          <Route path="/estoque" element={<InventoryPage />} />
+          <Route path="/estoque/entrada" element={<InventoryMovementPage />} />
+          <Route path="/estoque/ajuste" element={<Navigate to="/estoque" replace />} />
 
         <Route path="/vendas" 
           element={<SalesPage />} />
