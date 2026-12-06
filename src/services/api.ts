@@ -1,6 +1,6 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
-
-export const AUTH_SESSION_EXPIRED_EVENT = "estoque-senior:session-expired";
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ??
+  'http://localhost:8080';
 
 export class ApiError extends Error {
   status: number;
@@ -8,7 +8,7 @@ export class ApiError extends Error {
   constructor(message: string, status: number) {
     super(message);
 
-    this.name = "ApiError";
+    this.name = 'ApiError';
     this.status = status;
   }
 }
@@ -25,16 +25,16 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const headers = new Headers(options.headers);
 
-  if (options.body && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
+  if (options.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
   }
 
   const token =
-    localStorage.getItem("estoque-senior-auth-token") ??
-    sessionStorage.getItem("estoque-senior-auth-token");
+    localStorage.getItem('estoque-senior-auth-token') ??
+    sessionStorage.getItem('estoque-senior-auth-token');
 
   if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
+    headers.set('Authorization', `Bearer ${token}`);
   }
 
   let response: Response;
@@ -46,22 +46,24 @@ export async function apiRequest<T>(
     });
   } catch {
     throw new ApiError(
-      "Não foi possível conectar ao servidor. Verifique se o backend está em execução.",
+      'Não foi possível conectar ao servidor. Verifique se o backend está em execução.',
       0,
     );
   }
 
   if (!response.ok) {
-    if (response.status === 401 && token && !path.startsWith("/auth/")) {
-      window.dispatchEvent(new Event(AUTH_SESSION_EXPIRED_EVENT));
-    }
-
-    let message = "Não foi possível concluir a solicitação.";
+    let message =
+      'Não foi possível concluir a solicitação.';
 
     try {
-      const data = (await response.json()) as ErrorResponse;
+      const data =
+        (await response.json()) as ErrorResponse;
 
-      message = data.message ?? data.mensagem ?? data.error ?? message;
+      message =
+        data.message ??
+        data.mensagem ??
+        data.error ??
+        message;
     } catch {
       // Mantém a mensagem padrão quando a resposta não possui JSON.
     }

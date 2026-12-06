@@ -1,15 +1,18 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import {
+  Navigate,
+  Route,
+  Routes,
+} from 'react-router-dom';
 
-import { AppLayout } from "../components/layout/AppLayout";
-import { PlaceholderPage } from "../components/ui/PlaceholderPage";
-import { ForgotPasswordPage } from "../features/auth/pages/ForgotPasswordPage";
-import { LoginPage } from "../features/auth/pages/LoginPage";
-import { RegisterPage } from "../features/auth/pages/RegisterPage";
-import { ResetPasswordPage } from "../features/auth/pages/ResetPasswordPage";
-import { HomePage } from "../features/home/pages/HomePage";
-import { SettingsPage } from "../features/preferences/pages/SettingsPage";
-import { ProtectedRoute } from "./ProtectedRoute";
-import { ProductsPage } from "../features/products/pages/ProductsPage";
+import { AppLayout } from '../components/layout/AppLayout';
+import { PlaceholderPage } from '../components/ui/PlaceholderPage';
+import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
+import { LoginPage } from '../features/auth/pages/LoginPage';
+import { RegisterPage } from '../features/auth/pages/RegisterPage';
+import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
+import { HomePage } from '../features/home/pages/HomePage';
+import { SettingsPage } from '../features/preferences/pages/SettingsPage';
+import { ProtectedRoute } from './ProtectedRoute';
 
 export function AppRoutes() {
   return (
@@ -23,7 +26,16 @@ export function AppRoutes() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<HomePage />} />
 
-          <Route path="/produtos" element={<ProductsPage />} />
+          <Route
+            path="/produtos"
+            element={
+              <PlaceholderPage
+                title="Produtos"
+                description="Gerenciamento de produtos."
+              />
+            }
+          />
+
           <Route
             path="/estoque"
             element={

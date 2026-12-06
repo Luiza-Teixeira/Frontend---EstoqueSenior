@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
-import { useProducts } from "../../products/hooks/useProducts";
+import { useHomeSales } from "../hooks/useHomeSales";
+import { useHomeProducts } from "../hooks/useHomeProducts";
 import { useInterfaceMode } from "../../../hooks/useInterfaceMode";
 import { useDashboardSummary } from "../hooks/useDashboardSummary";
 import "../styles/home.css";
@@ -276,11 +277,18 @@ function StandardHome() {
   const { summary, isLoading, errorMessage, retry } = useDashboardSummary();
 
   const {
+    sales,
+    isLoading: isSalesLoading,
+    errorMessage: salesErrorMessage,
+    retry: retrySales,
+  } = useHomeSales();
+
+  const {
     products,
     isLoading: isProductsLoading,
     errorMessage: productsErrorMessage,
     retry: retryProducts,
-  } = useProducts();
+  } = useHomeProducts();
 
   const data = errorMessage ? null : summary;
 
@@ -289,9 +297,7 @@ function StandardHome() {
   );
 
   const lowStockProducts = products.filter(
-    (product) =>
-      product.quantidadeEstoque > 0 &&
-      product.quantidadeEstoque <= product.estoqueMinimo,
+    (product) => product.quantidadeEstoque <= product.estoqueMinimo,
   );
 
   const cards = [
@@ -433,13 +439,46 @@ function StandardHome() {
               </thead>
 
               <tbody>
-                <tr>
-                  <td colSpan={3}>
-                    <p className="standard-empty-message">
-                      Dados de últimas vendas ainda indisponíveis.
-                    </p>
-                  </td>
-                </tr>
+                {isSalesLoading ? (
+                  <tr>
+                    <td colSpan={3}>
+                      <p className="standard-empty-message">
+                        Carregando vendas...
+                      </p>
+                    </td>
+                  </tr>
+                ) : salesErrorMessage ? (
+                  <tr>
+                    <td colSpan={3}>
+                      <p className="standard-empty-message">
+                        {salesErrorMessage}
+                      </p>
+                      <button type="button" onClick={retrySales}>
+                        Tentar novamente
+                      </button>
+                    </td>
+                  </tr>
+                ) : sales.length === 0 ? (
+                  <tr>
+                    <td colSpan={3}>
+                      <p className="standard-empty-message">
+                        Nenhuma venda registrada.
+                      </p>
+                    </td>
+                  </tr>
+                ) : (
+                  sales.slice(0, 5).map((sale) => (
+                    <tr key={sale.id}>
+                      <td>{new Date(sale.dataHora).toLocaleString("pt-BR")}</td>
+                      <td>{sale.produto.nome}</td>
+                      <td>
+                        {formatCurrency(
+                          Number(sale.valorUnitario) * sale.quantidade,
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

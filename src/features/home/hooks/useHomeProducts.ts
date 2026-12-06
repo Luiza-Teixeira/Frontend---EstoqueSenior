@@ -1,10 +1,14 @@
+
 import { useEffect, useState } from "react";
 
 import { ApiError } from "../../../services/api";
-import { getProducts, type Product } from "../services/product-service";
+import {
+  getHomeProducts,
+  type HomeProduct,
+} from "../services/home-products-service";
 
-export function useProducts() {
-  const [products, setProducts] = useState<Product[]>([]);
+export function useHomeProducts() {
+  const [products, setProducts] = useState<HomeProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -12,7 +16,7 @@ export function useProducts() {
   useEffect(() => {
     let isMounted = true;
 
-    getProducts()
+    getHomeProducts()
       .then((data) => {
         if (isMounted) {
           setProducts(data);
