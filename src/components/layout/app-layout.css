@@ -73,7 +73,9 @@
   color: #f2f8ff;
   font-weight: 600;
   text-decoration: none;
-  transition: background 0.18s ease, transform 0.18s ease;
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease;
 }
 
 .sidebar-link:hover {
@@ -253,31 +255,31 @@
   color: #ffffff;
 }
 
-html[data-high-contrast='true'] .content-header-user-text small,
-html[data-high-contrast='true'] .content-header-user-text strong,
-html[data-high-contrast='true'] .logout-dialog h2,
-html[data-high-contrast='true'] .logout-dialog p {
+html[data-high-contrast="true"] .content-header-user-text small,
+html[data-high-contrast="true"] .content-header-user-text strong,
+html[data-high-contrast="true"] .logout-dialog h2,
+html[data-high-contrast="true"] .logout-dialog p {
   color: #ffffff;
 }
 
-html[data-high-contrast='true'] .content-header-avatar {
+html[data-high-contrast="true"] .content-header-avatar {
   background: #ffffff;
   color: #000000;
 }
 
-html[data-high-contrast='true'] .logout-dialog {
+html[data-high-contrast="true"] .logout-dialog {
   background: #000000;
   color: #ffffff;
   border-color: #ffffff;
 }
 
-html[data-high-contrast='true'] .logout-cancel-button {
+html[data-high-contrast="true"] .logout-cancel-button {
   background: #000000;
   color: #ffd600;
   border-color: #ffd600;
 }
 
-html[data-high-contrast='true'] .logout-confirm-button {
+html[data-high-contrast="true"] .logout-confirm-button {
   background: #ffd600;
   color: #000000;
   border: 2px solid #ffffff;
@@ -365,5 +367,132 @@ html[data-high-contrast='true'] .logout-confirm-button {
 
   .logout-dialog-actions {
     flex-direction: column-reverse;
+  }
+}
+
+/* Tela inicial simplificada - Integrante 2 */
+
+.app-shell--simplified-home {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.simplified-header {
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1rem 2.5rem;
+  background: #063c6c;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgb(0 31 55 / 12%);
+}
+
+.simplified-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.simplified-brand-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.simplified-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.simplified-brand-text strong {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.simplified-brand-text span {
+  color: #e6f3ff;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.simplified-header .mode-switch-button {
+  background: #ffffff;
+  color: #063c6c;
+  border: 2px solid #ffffff;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.simplified-header .mode-switch-button:hover {
+  background: #e6f3ff;
+}
+
+.simplified-header .mode-switch-button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+}
+
+.app-shell--simplified-home .shell-main {
+  width: min(1180px, calc(100% - 4rem));
+  padding: 2rem 0 2.5rem;
+}
+
+/* Alto contraste */
+
+html[data-high-contrast="true"] .simplified-header {
+  background: #000000;
+  color: #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+html[data-high-contrast="true"] .simplified-brand-text span {
+  color: #ffffff;
+}
+
+html[data-high-contrast="true"] .simplified-header .mode-switch-button {
+  background: #ffd600;
+  color: #000000;
+  border-color: #ffd600;
+}
+
+html[data-high-contrast="true"]
+  .simplified-header
+  .mode-switch-button:focus-visible {
+  outline-color: #ffd600;
+}
+
+/* Responsividade */
+
+@media (max-width: 768px) {
+  .simplified-header {
+    padding: 1rem 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .app-shell--simplified-home .shell-main {
+    width: calc(100% - 2rem);
+  }
+}
+
+@media (max-width: 560px) {
+  .simplified-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .simplified-header-brand {
+    justify-content: center;
+  }
+
+  .simplified-header .mode-switch-button {
+    width: 100%;
+  }
+
+  .simplified-brand-text strong {
+    font-size: 1.2rem;
   }
 }
