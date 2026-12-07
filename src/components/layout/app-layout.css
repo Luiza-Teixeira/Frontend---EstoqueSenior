@@ -370,7 +370,7 @@ html[data-high-contrast="true"] .logout-confirm-button {
   }
 }
 
-/* Tela inicial simplificada - Integrante 2 */
+
 
 .app-shell--simplified-home {
   grid-template-columns: minmax(0, 1fr);
@@ -440,7 +440,7 @@ html[data-high-contrast="true"] .logout-confirm-button {
   padding: 2rem 0 2.5rem;
 }
 
-/* Alto contraste */
+
 
 html[data-high-contrast="true"] .simplified-header {
   background: #000000;
@@ -464,7 +464,7 @@ html[data-high-contrast="true"]
   outline-color: #ffd600;
 }
 
-/* Responsividade */
+
 
 @media (max-width: 768px) {
   .simplified-header {

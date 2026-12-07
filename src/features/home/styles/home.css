@@ -230,7 +230,7 @@ html[data-high-contrast="true"] .home-kicker {
     min-height: 120px;
   }
 }
-/* Modo Simplificado - Integrante 2 */
+
 
 .home-page--simplified {
   width: 100%;
@@ -394,7 +394,7 @@ html[data-high-contrast="true"] .home-kicker {
   cursor: pointer;
 }
 
-/* Acessibilidade: alto contraste */
+
 
 html[data-high-contrast="true"] .simplified-summary-card,
 html[data-high-contrast="true"] .action-icon-wrapper,
@@ -424,7 +424,7 @@ html[data-high-contrast="true"] .home-retry-button:focus-visible {
   outline-color: #ffd600;
 }
 
-/* Responsividade */
+
 
 @media (max-width: 900px) {
   .simplified-actions,
@@ -457,7 +457,7 @@ html[data-high-contrast="true"] .home-retry-button:focus-visible {
   }
 }
 
-/* Refinamento visual da tela inicial simplificada */
+
 
 .home-page--simplified {
   gap: 1.5rem;
@@ -522,7 +522,7 @@ html[data-high-contrast="true"] .home-retry-button:focus-visible {
   }
 }
 
-/* Modo Padrão - Integrante 2 */
+
 
 .home-page--standard {
   gap: 1.5rem;
@@ -740,7 +740,7 @@ html[data-high-contrast="true"] .home-retry-button:focus-visible {
   outline-offset: 4px;
 }
 
-/* Alto contraste */
+
 
 html[data-high-contrast="true"] .standard-dashboard-card,
 html[data-high-contrast="true"] .standard-panel,
@@ -777,7 +777,7 @@ html[data-high-contrast="true"] .standard-panel a:focus-visible {
   outline-color: #ffd600;
 }
 
-/* Responsividade */
+
 
 @media (max-width: 1200px) {
   .standard-dashboard-cards {
@@ -810,7 +810,7 @@ html[data-high-contrast="true"] .standard-panel a:focus-visible {
   }
 }
 
-/* Lista de produtos com estoque baixo */
+
 
 .standard-stock-list {
   display: grid;
@@ -856,7 +856,7 @@ html[data-high-contrast="true"] .standard-panel a:focus-visible {
   white-space: nowrap;
 }
 
-/* Alto contraste */
+
 
 html[data-high-contrast="true"] .standard-stock-item {
   background: #000000;
@@ -874,7 +874,7 @@ html[data-high-contrast="true"] .standard-stock-quantity {
   color: #ffd600;
 }
 
-/* Responsividade */
+
 
 @media (max-width: 480px) {
   .standard-stock-item {

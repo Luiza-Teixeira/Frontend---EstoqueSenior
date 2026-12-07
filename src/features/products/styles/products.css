@@ -63,7 +63,7 @@
   font-weight: 600;
 }
 
-/* Barra de busca, filtro e ordenação */
+
 .products-toolbar {
   display: grid;
   grid-template-columns: minmax(240px, 1.6fr) auto auto;
@@ -120,7 +120,7 @@
   color: #ffffff;
 }
 
-/* Tabela Modo Padrão */
+
 .products-table-card {
   background: #ffffff;
   border: 1px solid #cfe0ee;
@@ -229,7 +229,7 @@
   height: 19px;
 }
 
-/* Paginação */
+
 .products-pagination {
   display: flex;
   align-items: center;
@@ -273,9 +273,9 @@
   cursor: not-allowed;
 }
 
-/* =========================================================
-   MODO SIMPLIFICADO
-   ========================================================= */
+
+
+
 .products-page--simplified {
   max-width: 900px;
 }
@@ -368,7 +368,7 @@
   line-height: 1.5;
 }
 
-/* Sub-visões simplificadas (Lista, Editar) */
+
 .products-simplified-header {
   display: grid;
   gap: 0.65rem;
@@ -492,9 +492,9 @@
   height: 20px;
 }
 
-/* =========================================================
-   FORMULÁRIOS (Cadastro / Edição)
-   ========================================================= */
+
+
+
 .products-breadcrumb {
   display: flex;
   align-items: center;
@@ -648,7 +648,7 @@
   font-weight: 600;
 }
 
-/* Foco visível por teclado */
+
 .products-primary-cta:focus-visible,
 .products-toolbar-button:focus-visible,
 .products-toolbar-select:focus-visible,
@@ -664,9 +664,9 @@
   outline-offset: 2px;
 }
 
-/* =========================================================
-   ALTO CONTRASTE
-   ========================================================= */
+
+
+
 html[data-high-contrast='true'] .products-heading h1,
 html[data-high-contrast='true'] .products-heading p,
 html[data-high-contrast='true'] .products-simplified-header h1,
@@ -724,9 +724,9 @@ html[data-high-contrast='true'] .products-toolbar-button--active {
   border: 2px solid #ffffff;
 }
 
-/* =========================================================
-   RESPONSIVIDADE
-   ========================================================= */
+
+
+
 @media (max-width: 780px) {
   .products-toolbar {
     grid-template-columns: 1fr;

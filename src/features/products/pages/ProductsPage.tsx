@@ -146,13 +146,13 @@ export function ProductsPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const feedbackMessage = locationState?.feedbackMessage ?? '';
 
-  // Filtros e paginação (Modo Padrão)
+
   const [searchTerm, setSearchTerm] = useState('');
   const [onlyLowStock, setOnlyLowStock] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>('name-asc');
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Navegação interna do Modo Simplificado
+
   const [simplifiedView, setSimplifiedView] =
     useState<SimplifiedView>('menu');
   const [simplifiedSearch, setSimplifiedSearch] = useState('');
@@ -243,9 +243,9 @@ export function ProductsPage() {
     );
   }, [products, simplifiedSearch]);
 
-  // =========================================================
-  // MODO SIMPLIFICADO
-  // =========================================================
+
+
+
   if (mode === 'simplified') {
     if (simplifiedView !== 'menu') {
       const viewConfig = {
@@ -459,9 +459,9 @@ export function ProductsPage() {
     );
   }
 
-  // =========================================================
-  // MODO PADRÃO
-  // =========================================================
+
+
+
   return (
     <section
       className="products-page"

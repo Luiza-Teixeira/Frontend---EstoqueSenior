@@ -9,7 +9,6 @@ export interface Product {
 export interface CreateProductPayload {
   nome: string;
   precoVenda: number;
-  quantidadeEstoque: number;
   estoqueMinimo: number;
 }
 

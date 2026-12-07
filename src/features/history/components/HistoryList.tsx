@@ -9,7 +9,7 @@ import {
 
 interface HistoryListProps {
   movements: HistoryMovement[];
-  /** Modo Simplificado: "Venda" no lugar de "Saída", textos por extenso. */
+
   simplified: boolean;
   className?: string;
 }

@@ -39,7 +39,7 @@
   white-space: nowrap;
 }
 
-/* botões */
+
 .history-button {
   min-height: 44px;
   padding: 0.55rem 1.1rem;
@@ -74,7 +74,7 @@
   font-size: 1.15rem;
 }
 
-/* mensagens e estados */
+
 .history-message,
 .history-empty {
   display: grid;
@@ -104,7 +104,7 @@
   color: #516579;
 }
 
-/* filtros (modo Padrão) */
+
 .history-filters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -150,7 +150,7 @@
   }
 }
 
-/* resumo (modo Padrão) */
+
 .history-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -206,7 +206,7 @@
   color: #516579;
 }
 
-/* tabela (modo Padrão, telas largas) */
+
 .history-table-wrap {
   overflow-x: auto;
   background: #ffffff;
@@ -279,7 +279,7 @@
   color: var(--history-out);
 }
 
-/* lista em cartões (modo Simplificado e telas estreitas) */
+
 .history-day {
   margin-bottom: 1.4rem;
 }
@@ -347,7 +347,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* responsivo: o layout empilha a barra lateral em 860px; abaixo de 1100px a tabela vira cartões */
+
 .history-only-narrow {
   display: block;
 }
@@ -375,7 +375,7 @@
   color: #0a355a;
 }
 
-/* modo Simplificado */
+
 .history-page--simplified {
   max-width: 900px;
   font-size: 1.1rem;
@@ -434,7 +434,7 @@
   }
 }
 
-/* alto contraste (mesmo padrão do home.css / index.css) */
+
 html[data-high-contrast='true'] .history-page {
   --history-in: #ffd600;
   --history-in-bg: #000000;
@@ -492,7 +492,7 @@ html[data-high-contrast='true'] .history-page select {
   color: #ffffff;
 }
 
-/* tipo continua distinguível por cor, sinal (+/−) e texto */
+
 html[data-high-contrast='true'] .history-page .history-badge,
 html[data-high-contrast='true'] .history-page .history-card-qty {
   border: 2px solid currentcolor;

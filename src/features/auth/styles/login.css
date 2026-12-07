@@ -479,10 +479,10 @@ html[data-high-contrast='true']
   }
 }
 
-/* =========================================================
-   TELAS AUXILIARES DE AUTENTICAÇÃO
-   Cadastro, recuperação e redefinição de senha
-   ========================================================= */
+
+
+
+
 
 .auth-wrapper {
   width: min(100%, 520px);
@@ -590,7 +590,7 @@ html[data-high-contrast='true']
   width: 100%;
 }
 
-/* Alto contraste */
+
 
 html[data-high-contrast='true']
   .auth-header h1,
@@ -619,7 +619,7 @@ html[data-high-contrast='true']
   border-color: #73ff9d;
 }
 
-/* Responsividade */
+
 
 @media (max-width: 560px) {
   .auth-wrapper {

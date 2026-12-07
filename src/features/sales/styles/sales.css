@@ -226,7 +226,7 @@
   margin-top: 0;
 }
 
-/* Responsividade */
+
 
 @media (max-width: 900px) {
   .sales-filters {
@@ -249,7 +249,7 @@
   }
 }
 
-/* Acessibilidade: alto contraste */
+
 
 html[data-high-contrast='true'] .sales-page h1,
 html[data-high-contrast='true'] .sales-page p,
@@ -283,7 +283,7 @@ html[data-high-contrast='true'] .sales-detail-button {
   color: #ffd600;
 }
 
-/* Ajustes dos cartões do modo simplificado */
+
 
 .sales-action-card {
   position: relative;
@@ -321,7 +321,7 @@ html[data-high-contrast='true'] .sales-action-arrow {
 }
 
 
-/* Paginação das vendas */
+
 
 .sales-pagination-footer {
   display: flex;
@@ -368,7 +368,7 @@ html[data-high-contrast='true'] .sales-action-arrow {
   outline-offset: 3px;
 }
 
-/* Carregamento */
+
 
 .sales-loading {
   padding: 2rem;
@@ -376,7 +376,7 @@ html[data-high-contrast='true'] .sales-action-arrow {
   font-weight: 600;
 }
 
-/* Campos indisponíveis */
+
 
 .sale-field select:disabled {
   opacity: 0.75;
@@ -385,7 +385,7 @@ html[data-high-contrast='true'] .sales-action-arrow {
   color: #40576b;
 }
 
-/* Detalhes */
+
 
 .sales-details {
   display: grid;
@@ -397,7 +397,7 @@ html[data-high-contrast='true'] .sales-action-arrow {
   justify-self: end;
 }
 
-/* Alto contraste */
+
 
 html[data-high-contrast='true'] .sales-pagination button,
 html[data-high-contrast='true'] .sale-field select:disabled {
@@ -411,7 +411,7 @@ html[data-high-contrast='true'] .sales-pagination button.active {
   color: #000;
 }
 
-/* Responsividade */
+
 
 @media (max-width: 600px) {
   .sales-pagination-footer {
