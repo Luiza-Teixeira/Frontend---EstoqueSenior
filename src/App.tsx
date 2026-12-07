@@ -5,6 +5,8 @@ import { AuthProvider } from './context/AuthProvider';
 import { InterfaceModeProvider } from './context/InterfaceModeProvider';
 import { AppRoutes } from './routes/AppRoutes';
 
+import './styles/feature-colors.css';
+
 function App() {
   return (
     <AccessibilityPreferencesProvider>

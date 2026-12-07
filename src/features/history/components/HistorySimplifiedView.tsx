@@ -34,7 +34,7 @@ export function HistorySimplifiedView({
     useState<HistoryFilterValues>(EMPTY_HISTORY_FILTERS);
   const [limit, setLimit] = useState(STEP);
 
-  // O modo Simplificado não tem filtro de datas, então só tipo e busca contam.
+
   const result = useMemo(
     () => sortMovements(filterMovements(movements, filters), 'newest'),
     [movements, filters],

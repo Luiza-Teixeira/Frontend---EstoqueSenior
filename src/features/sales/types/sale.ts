@@ -1,5 +1,9 @@
-
 export type PaymentMethod = 'Cartão' | 'Pix' | 'Dinheiro';
+
+export type ApiPaymentMethod =
+  | 'CARTAO'
+  | 'PIX'
+  | 'DINHEIRO';
 
 export interface Product {
   id: number;
@@ -36,11 +40,15 @@ export interface Sale {
 export interface SaleApiResponse {
   id: number;
   dataHora: string;
+  clienteNome?: string | null;
+  formaPagamento?: ApiPaymentMethod | null;
   valorTotal: number;
   itens: SaleItem[];
 }
 
 export interface SaleRequest {
+  clienteNome: string | null;
+  formaPagamento: ApiPaymentMethod;
   itens: {
     produtoId: number;
     quantidade: number;

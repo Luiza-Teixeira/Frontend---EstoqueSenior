@@ -1,95 +1,289 @@
-
 import { useState } from 'react';
 
 import { QuantityControl } from './QuantityControl';
+
 import type { SaleFormProps } from './SaleFormStandard';
+
+import type {
+  PaymentMethod,
+  SaleItem,
+} from '../types/sale';
 
 export function SaleFormSimplified({
   products,
   onCancel,
   onReview,
 }: SaleFormProps) {
-  const [productId, setProductId] = useState('');
-  const [quantity, setQuantity] = useState(1);
-  const [error, setError] = useState('');
+  const [cliente, setCliente] =
+    useState('');
+
+  const [pagamento, setPagamento] =
+    useState<PaymentMethod | ''>('');
+
+  const [productId, setProductId] =
+    useState('');
+
+  const [quantity, setQuantity] =
+    useState(1);
+
+  const [items, setItems] =
+    useState<SaleItem[]>([]);
+
+  const [error, setError] =
+    useState('');
 
   const product = products.find(
-    (p) => p.id === Number(productId),
+    (item) =>
+      item.id === Number(productId),
   );
 
-  const total =
-    (Math.round((product?.precoVenda ?? 0) * 100) *
-      quantity) / 100;
+  const currency = (value: number) =>
+    value.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    });
 
-  function updateQuantity(value: number) {
+  const total =
+    items.reduce(
+      (sum, item) =>
+        sum +
+        Math.round(
+          item.produto.precoVenda * 100,
+        ) *
+          item.quantidade,
+      0,
+    ) / 100;
+
+  function updateSelectionQuantity(
+    value: number,
+  ) {
     setError('');
 
     if (
       !product ||
       !Number.isInteger(value) ||
       value < 1 ||
-      value > product.quantidadeEstoque
+      value >
+        product.quantidadeEstoque
     ) {
-      setError('Quantidade indisponível no estoque.');
+      setError(
+        'Quantidade indisponível no estoque.',
+      );
       return;
     }
 
     setQuantity(value);
   }
 
-  function reviewSale() {
+  function addProduct() {
+    setError('');
+
     if (!product) {
-      setError('Escolha o produto que deseja vender.');
+      setError(
+        'Escolha o produto que deseja adicionar.',
+      );
       return;
     }
 
     if (
       !Number.isInteger(quantity) ||
       quantity <= 0 ||
-      quantity > product.quantidadeEstoque
+      quantity >
+        product.quantidadeEstoque
     ) {
-      setError('Quantidade indisponível no estoque.');
+      setError(
+        'Quantidade indisponível no estoque.',
+      );
       return;
+    }
+
+    const existing = items.find(
+      (item) =>
+        item.produto.id ===
+        product.id,
+    );
+
+    if (existing) {
+      const nextQuantity =
+        existing.quantidade +
+        quantity;
+
+      if (
+        nextQuantity >
+        product.quantidadeEstoque
+      ) {
+        setError(
+          `Não há estoque suficiente de ${product.nome}.`,
+        );
+        return;
+      }
+
+      setItems((current) =>
+        current.map((item) =>
+          item.produto.id ===
+          product.id
+            ? {
+                ...item,
+                quantidade:
+                  nextQuantity,
+              }
+            : item,
+        ),
+      );
+    } else {
+      setItems((current) => [
+        ...current,
+        {
+          produto: product,
+          quantidade: quantity,
+        },
+      ]);
+    }
+
+    setProductId('');
+    setQuantity(1);
+  }
+
+  function updateItemQuantity(
+    id: number,
+    value: number,
+  ) {
+    setError('');
+
+    const currentProduct =
+      products.find(
+        (item) => item.id === id,
+      );
+
+    if (
+      !currentProduct ||
+      !Number.isInteger(value) ||
+      value < 1 ||
+      value >
+        currentProduct.quantidadeEstoque
+    ) {
+      setError(
+        'Quantidade indisponível no estoque.',
+      );
+      return;
+    }
+
+    setItems((current) =>
+      current.map((item) =>
+        item.produto.id === id
+          ? {
+              ...item,
+              quantidade: value,
+            }
+          : item,
+      ),
+    );
+  }
+
+  function removeProduct(id: number) {
+    setError('');
+
+    setItems((current) =>
+      current.filter(
+        (item) =>
+          item.produto.id !== id,
+      ),
+    );
+  }
+
+  function reviewSale() {
+    if (!pagamento) {
+      setError(
+        'Selecione a forma de pagamento.',
+      );
+      return;
+    }
+
+    if (items.length === 0) {
+      setError(
+        'Adicione pelo menos um produto à venda.',
+      );
+      return;
+    }
+
+    for (const item of items) {
+      const currentProduct =
+        products.find(
+          (productItem) =>
+            productItem.id ===
+            item.produto.id,
+        );
+
+      if (
+        !currentProduct ||
+        item.quantidade <= 0 ||
+        item.quantidade >
+          currentProduct.quantidadeEstoque
+      ) {
+        setError(
+          `Quantidade inválida ou estoque insuficiente para ${item.produto.nome}.`,
+        );
+
+        return;
+      }
     }
 
     setError('');
 
-    // Compatibilidade temporária com SaleFormProps.
-    // Cliente e pagamento não são enviados à API.
-    onReview('', 'Dinheiro', [
-      {
-        produto: product,
-        quantidade: quantity,
-      },
-    ]);
+    onReview(
+      cliente.trim(),
+      pagamento,
+      items,
+    );
   }
 
   return (
     <div className="sale-form sale-form-simplified">
       <div className="sale-simple-row">
-        <span className="sale-field-icon" aria-hidden="true">
+        <span
+          className="sale-field-icon"
+          aria-hidden="true"
+        >
           <svg
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.8"
           >
-            <circle cx="12" cy="7" r="4" />
+            <circle
+              cx="12"
+              cy="7"
+              r="4"
+            />
+
             <path d="M4 21v-3a8 8 0 0 1 16 0v3Z" />
           </svg>
         </span>
 
         <label className="sale-field">
-          <span>Cliente (opcional)</span>
+          <span>
+            Cliente (opcional)
+          </span>
 
-          <select disabled>
-            <option>Indisponível na API atual</option>
-          </select>
+          <input
+            type="text"
+            value={cliente}
+            maxLength={120}
+            placeholder="Ex.: Maria"
+            onChange={(event) =>
+              setCliente(
+                event.target.value,
+              )
+            }
+          />
         </label>
       </div>
 
       <div className="sale-simple-row">
-        <span className="sale-field-icon" aria-hidden="true">
+        <span
+          className="sale-field-icon"
+          aria-hidden="true"
+        >
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -102,12 +296,17 @@ export function SaleFormSimplified({
         </span>
 
         <label className="sale-field">
-          <span>Produto *</span>
+          <span>
+            Produto *
+          </span>
 
           <select
             value={productId}
-            onChange={(e) => {
-              setProductId(e.target.value);
+            onChange={(event) => {
+              setProductId(
+                event.target.value,
+              );
+
               setQuantity(1);
               setError('');
             }}
@@ -118,28 +317,36 @@ export function SaleFormSimplified({
                 : 'Nenhum produto disponível'}
             </option>
 
-            {products.map((item) => (
-              <option
-                key={item.id}
-                value={item.id}
-                disabled={item.quantidadeEstoque <= 0}
-              >
-                {item.nome} —{' '}
-                {item.precoVenda.toLocaleString('pt-BR', {
-                  style: 'currency',
-                  currency: 'BRL',
-                })}
-                {item.quantidadeEstoque <= 0
-                  ? ' (Sem estoque)'
-                  : ''}
-              </option>
-            ))}
+            {products.map(
+              (item) => (
+                <option
+                  key={item.id}
+                  value={item.id}
+                  disabled={
+                    item.quantidadeEstoque <=
+                    0
+                  }
+                >
+                  {item.nome} —{' '}
+                  {currency(
+                    item.precoVenda,
+                  )}
+                  {item.quantidadeEstoque <=
+                  0
+                    ? ' (Sem estoque)'
+                    : ` (${item.quantidadeEstoque} disponíveis)`}
+                </option>
+              ),
+            )}
           </select>
         </label>
       </div>
 
       <div className="sale-simple-row">
-        <span className="sale-field-icon" aria-hidden="true">
+        <span
+          className="sale-field-icon"
+          aria-hidden="true"
+        >
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -151,34 +358,172 @@ export function SaleFormSimplified({
         </span>
 
         <div className="sale-field">
-          <span>Quantidade *</span>
+          <span>
+            Quantidade *
+          </span>
 
           <QuantityControl
             value={quantity}
             max={Math.max(
               1,
-              product?.quantidadeEstoque ?? 1,
+              product
+                ?.quantidadeEstoque ??
+                1,
             )}
             label="Quantidade do produto"
-            onChange={updateQuantity}
+            onChange={
+              updateSelectionQuantity
+            }
           />
 
-          {product && (
+          {product ? (
             <small>
-              {product.quantidadeEstoque} unidades disponíveis
+              {
+                product.quantidadeEstoque
+              }{' '}
+              unidades disponíveis
+            </small>
+          ) : (
+            <small>
+              Selecione um produto
+              primeiro.
             </small>
           )}
 
-          {!product && (
-            <small>
-              Selecione um produto primeiro.
-            </small>
-          )}
+          <button
+            type="button"
+            className="sales-primary-button"
+            onClick={addProduct}
+          >
+            + Adicionar à venda
+          </button>
         </div>
       </div>
 
+      <section className="sale-products-section">
+        <h2>
+          Produtos adicionados
+        </h2>
+
+        <div className="sales-table-container">
+          <table className="sales-table">
+            <thead>
+              <tr>
+                <th scope="col">
+                  Produto
+                </th>
+
+                <th scope="col">
+                  Quantidade
+                </th>
+
+                <th scope="col">
+                  Subtotal
+                </th>
+
+                <th scope="col">
+                  Remover
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {items.map((item) => (
+                <tr
+                  key={
+                    item.produto.id
+                  }
+                >
+                  <td>
+                    {
+                      item.produto
+                        .nome
+                    }
+                  </td>
+
+                  <td>
+                    <QuantityControl
+                      value={
+                        item.quantidade
+                      }
+                      max={
+                        item.produto
+                          .quantidadeEstoque
+                      }
+                      label={`Quantidade de ${item.produto.nome}`}
+                      onChange={(
+                        value,
+                      ) =>
+                        updateItemQuantity(
+                          item
+                            .produto
+                            .id,
+                          value,
+                        )
+                      }
+                    />
+                  </td>
+
+                  <td>
+                    {currency(
+                      item.produto
+                        .precoVenda *
+                        item.quantidade,
+                    )}
+                  </td>
+
+                  <td>
+                    <button
+                      type="button"
+                      className="sale-remove-button"
+                      aria-label={`Remover ${item.produto.nome}`}
+                      onClick={() =>
+                        removeProduct(
+                          item.produto
+                            .id,
+                        )
+                      }
+                    >
+                      <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 6h18M9 6V3h6v3" />
+                        <path d="m5 6 1 15h12l1-15" />
+                        <path d="M10 10v7M14 10v7" />
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+
+              {items.length ===
+                0 && (
+                <tr>
+                  <td
+                    colSpan={4}
+                    className="sales-empty"
+                  >
+                    Nenhum produto
+                    adicionado.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <div className="sale-simple-row">
-        <span className="sale-field-icon" aria-hidden="true">
+        <span
+          className="sale-field-icon"
+          aria-hidden="true"
+        >
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -192,32 +537,67 @@ export function SaleFormSimplified({
               height="16"
               rx="3"
             />
+
             <path d="M2 9h20M6 15h5" />
           </svg>
         </span>
 
         <label className="sale-field">
-          <span>Forma de pagamento</span>
+          <span>
+            Forma de pagamento *
+          </span>
 
-          <select disabled>
-            <option>Indisponível na API atual</option>
+          <select
+            value={pagamento}
+            aria-required="true"
+            onChange={(event) => {
+              setPagamento(
+                event.target
+                  .value as
+                  | PaymentMethod
+                  | '',
+              );
+
+              setError('');
+            }}
+          >
+            <option value="">
+              Selecione
+            </option>
+
+            <option value="Dinheiro">
+              Dinheiro
+            </option>
+
+            <option value="Pix">
+              Pix
+            </option>
+
+            <option value="Cartão">
+              Cartão
+            </option>
           </select>
         </label>
       </div>
 
-      <div className="sale-total" aria-live="polite">
-        <strong>Total da venda</strong>
+      <div
+        className="sale-total"
+        aria-live="polite"
+      >
+        <strong>
+          Total da venda
+        </strong>
 
         <strong>
-          {total.toLocaleString('pt-BR', {
-            style: 'currency',
-            currency: 'BRL',
-          })}
+          {currency(total)}
         </strong>
       </div>
 
       {error && (
-        <div className="sale-error" role="alert">
+        <div
+          className="sale-error"
+          role="alert"
+        >
           {error}
         </div>
       )}

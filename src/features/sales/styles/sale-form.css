@@ -154,7 +154,7 @@
   font-weight: 600;
 }
 
-/* Modo Simplificado */
+
 
 .sale-form-simplified {
   gap: 1.5rem;
@@ -208,7 +208,7 @@
   font-size: 1.1rem;
 }
 
-/* Confirmação */
+
 
 .sale-confirmation {
   width: min(520px, calc(100% - 2rem));
@@ -243,7 +243,7 @@
   min-width: 0;
 }
 
-/* Venda realizada */
+
 
 .sale-success {
   display: grid;
@@ -276,7 +276,7 @@
   font-size: 2rem;
 }
 
-/* Acessibilidade */
+
 
 .sale-form button:focus-visible,
 .sale-form input:focus-visible,
@@ -315,7 +315,7 @@ html[data-high-contrast='true'] .sale-quantity-control button:hover {
   background: #333333;
 }
 
-/* Responsividade */
+
 
 @media (max-width: 900px) {
   .sale-product-search {

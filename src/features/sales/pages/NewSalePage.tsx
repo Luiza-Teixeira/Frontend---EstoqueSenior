@@ -1,20 +1,22 @@
-
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import { useInterfaceMode } from '../../../hooks/useInterfaceMode';
+
 import { SaleFormStandard } from '../components/SaleFormStandard';
 import { SaleFormSimplified } from '../components/SaleFormSimplified';
 import { SaleConfirmation } from '../components/SaleConfirmation';
+
 import {
   createSale,
   getProducts,
 } from '../services/sales-service';
 
 import type {
+  PaymentMethod,
   Product,
   Sale,
   SaleItem,
-  PaymentMethod,
 } from '../types/sale';
 
 import '../styles/sales.css';
@@ -43,6 +45,7 @@ export function NewSalePage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
   const submissionLock = useRef(false);
 
   const isSimplified = mode === 'simplified';
@@ -88,6 +91,7 @@ export function NewSalePage() {
     itens: SaleItem[],
   ) {
     setError('');
+
     setPendingSale({
       cliente,
       pagamento,
@@ -105,7 +109,11 @@ export function NewSalePage() {
     setError('');
 
     try {
-      const sale = await createSale(pendingSale.itens);
+      const sale = await createSale(
+        pendingSale.cliente,
+        pendingSale.pagamento,
+        pendingSale.itens,
+      );
 
       setPendingSale(null);
       setCompletedSale(sale);
@@ -129,7 +137,10 @@ export function NewSalePage() {
     return (
       <section className="sales-page">
         <div className="sale-success" role="status">
-          <div className="sale-success-icon" aria-hidden="true">
+          <div
+            className="sale-success-icon"
+            aria-hidden="true"
+          >
             ✓
           </div>
 
@@ -137,15 +148,18 @@ export function NewSalePage() {
 
           <p>
             Venda V
-            {String(completedSale.id).padStart(5, '0')}
-            {' '}registrada no servidor.
+            {String(completedSale.id).padStart(5, '0')}{' '}
+            registrada no servidor.
           </p>
 
           <strong>
-            {completedSale.valorTotal.toLocaleString('pt-BR', {
-              style: 'currency',
-              currency: 'BRL',
-            })}
+            {completedSale.valorTotal.toLocaleString(
+              'pt-BR',
+              {
+                style: 'currency',
+                currency: 'BRL',
+              },
+            )}
           </strong>
 
           <div className="sale-form-actions">
@@ -186,6 +200,7 @@ export function NewSalePage() {
       <header className="sales-heading">
         <div>
           <h1>Realizar venda</h1>
+
           <p>
             {isSimplified
               ? 'Preencha as informações e finalize a venda.'
@@ -218,8 +233,8 @@ export function NewSalePage() {
         <>
           {products.length === 0 ? (
             <aside className="sales-tip">
-              Nenhum produto cadastrado.
-              Cadastre produtos antes de realizar uma venda.
+              Nenhum produto cadastrado. Cadastre produtos
+              antes de realizar uma venda.
             </aside>
           ) : isSimplified ? (
             <SaleFormSimplified

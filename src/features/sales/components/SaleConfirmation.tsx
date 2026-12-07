@@ -1,9 +1,11 @@
-
-import { useEffect, useRef } from 'react';
+import {
+  useEffect,
+  useRef,
+} from 'react';
 
 import type {
-  SaleItem,
   PaymentMethod,
+  SaleItem,
 } from '../types/sale';
 
 interface SaleConfirmationProps {
@@ -17,18 +19,25 @@ interface SaleConfirmationProps {
 }
 
 export function SaleConfirmation({
+  cliente,
+  pagamento,
   itens,
   onConfirm,
   onCancel,
   submitting,
   error,
 }: SaleConfirmationProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef =
+    useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
+    const dialog =
+      dialogRef.current;
 
-    if (dialog && !dialog.open) {
+    if (
+      dialog &&
+      !dialog.open
+    ) {
       dialog.showModal();
     }
 
@@ -45,13 +54,17 @@ export function SaleConfirmation({
       currency: 'BRL',
     });
 
-  const total = itens.reduce(
-    (sum, item) =>
-      sum +
-      Math.round(item.produto.precoVenda * 100) *
-        item.quantidade,
-    0,
-  ) / 100;
+  const total =
+    itens.reduce(
+      (sum, item) =>
+        sum +
+        Math.round(
+          item.produto.precoVenda *
+            100,
+        ) *
+          item.quantidade,
+      0,
+    ) / 100;
 
   return (
     <dialog
@@ -71,41 +84,84 @@ export function SaleConfirmation({
       </h2>
 
       <p>
-        Confira os produtos e o valor total antes de
+        Confira os dados antes de
         finalizar a venda.
       </p>
 
       <div className="sale-confirmation-info">
-        <strong>Produtos da venda:</strong>
+        <p>
+          <strong>
+            Cliente:{' '}
+          </strong>
+
+          {cliente.trim() ||
+            'Não informado'}
+        </p>
+
+        <p>
+          <strong>
+            Forma de pagamento:{' '}
+          </strong>
+
+          {pagamento}
+        </p>
+      </div>
+
+      <div className="sale-confirmation-info">
+        <strong>
+          Produtos da venda:
+        </strong>
 
         <ul>
           {itens.map((item) => (
-            <li key={item.produto.id}>
-              {item.produto.nome} × {item.quantidade}
+            <li
+              key={
+                item.produto.id
+              }
+            >
+              {
+                item.produto.nome
+              }{' '}
+              × {item.quantidade}
               {' — '}
               {currency(
-                (Math.round(item.produto.precoVenda * 100) *
-                  item.quantidade) / 100,
+                (Math.round(
+                  item.produto
+                    .precoVenda *
+                    100,
+                ) *
+                  item.quantidade) /
+                  100,
               )}
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="sale-total" aria-live="polite">
+      <div
+        className="sale-total"
+        aria-live="polite"
+      >
         <strong>Total</strong>
-        <strong>{currency(total)}</strong>
+
+        <strong>
+          {currency(total)}
+        </strong>
       </div>
 
       {error && (
-        <p className="sale-error" role="alert">
+        <p
+          className="sale-error"
+          role="alert"
+        >
           {error}
         </p>
       )}
 
       {submitting && (
         <p role="status">
-          Registrando venda no servidor...
+          Registrando venda no
+          servidor...
         </p>
       )}
 
@@ -122,7 +178,10 @@ export function SaleConfirmation({
         <button
           type="button"
           className="sales-primary-button"
-          disabled={submitting || itens.length === 0}
+          disabled={
+            submitting ||
+            itens.length === 0
+          }
           onClick={onConfirm}
         >
           {submitting

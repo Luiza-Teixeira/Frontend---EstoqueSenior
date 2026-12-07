@@ -1,20 +1,25 @@
-import { useState } from "react";
+import { useState } from 'react';
 
-import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
+import {
+  NavLink,
+  Outlet,
+  useNavigate,
+} from 'react-router-dom';
 
-import { useAuth } from "../../hooks/useAuth";
-import { useInterfaceMode } from "../../hooks/useInterfaceMode";
-import { BrandLogo } from "../ui/BrandLogo";
-import "./app-layout.css";
+import { useAuth } from '../../hooks/useAuth';
+import { useInterfaceMode } from '../../hooks/useInterfaceMode';
+import { BrandLogo } from '../ui/BrandLogo';
+
+import './app-layout.css';
 
 type IconName =
-  | "home"
-  | "products"
-  | "inventory"
-  | "sales"
-  | "history"
-  | "settings"
-  | "logout";
+  | 'home'
+  | 'products'
+  | 'inventory'
+  | 'sales'
+  | 'history'
+  | 'settings'
+  | 'logout';
 
 interface NavigationItem {
   to: string;
@@ -23,27 +28,53 @@ interface NavigationItem {
 }
 
 const navigationItems: NavigationItem[] = [
-  { to: "/", label: "Início", icon: "home" },
-  { to: "/produtos", label: "Produtos", icon: "products" },
-  { to: "/estoque", label: "Estoque", icon: "inventory" },
-  { to: "/vendas", label: "Vendas", icon: "sales" },
-  { to: "/historico", label: "Histórico", icon: "history" },
+  {
+    to: '/',
+    label: 'Início',
+    icon: 'home',
+  },
+  {
+    to: '/produtos',
+    label: 'Produtos',
+    icon: 'products',
+  },
+  {
+    to: '/estoque',
+    label: 'Estoque',
+    icon: 'inventory',
+  },
+  {
+    to: '/vendas',
+    label: 'Vendas',
+    icon: 'sales',
+  },
+  {
+    to: '/historico',
+    label: 'Histórico',
+    icon: 'history',
+  },
 ];
 
-function NavigationIcon({ name }: { name: IconName }) {
+function NavigationIcon({
+  name,
+}: {
+  name: IconName;
+}) {
   const commonProps = {
     width: 22,
     height: 22,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
     strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true,
+    strokeLinecap:
+      'round' as const,
+    strokeLinejoin:
+      'round' as const,
+    'aria-hidden': true,
   };
 
-  if (name === "home") {
+  if (name === 'home') {
     return (
       <svg {...commonProps}>
         <path d="M3 11.5 12 4l9 7.5" />
@@ -53,7 +84,9 @@ function NavigationIcon({ name }: { name: IconName }) {
     );
   }
 
-  if (name === "products") {
+  if (
+    name === 'products'
+  ) {
     return (
       <svg {...commonProps}>
         <path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z" />
@@ -63,7 +96,9 @@ function NavigationIcon({ name }: { name: IconName }) {
     );
   }
 
-  if (name === "inventory") {
+  if (
+    name === 'inventory'
+  ) {
     return (
       <svg {...commonProps}>
         <path d="M4 7h16" />
@@ -74,29 +109,49 @@ function NavigationIcon({ name }: { name: IconName }) {
     );
   }
 
-  if (name === "sales") {
+  if (name === 'sales') {
     return (
       <svg {...commonProps}>
-        <circle cx="9" cy="20" r="1" />
-        <circle cx="18" cy="20" r="1" />
+        <circle
+          cx="9"
+          cy="20"
+          r="1"
+        />
+        <circle
+          cx="18"
+          cy="20"
+          r="1"
+        />
         <path d="M3 4h2l2.5 11h10l2-8H6" />
       </svg>
     );
   }
 
-  if (name === "history") {
+  if (
+    name === 'history'
+  ) {
     return (
       <svg {...commonProps}>
-        <circle cx="12" cy="12" r="8" />
+        <circle
+          cx="12"
+          cy="12"
+          r="8"
+        />
         <path d="M12 8v5l3 2" />
       </svg>
     );
   }
 
-  if (name === "settings") {
+  if (
+    name === 'settings'
+  ) {
     return (
       <svg {...commonProps}>
-        <circle cx="12" cy="12" r="3" />
+        <circle
+          cx="12"
+          cy="12"
+          r="3"
+        />
         <path d="M19 12a7 7 0 0 0-.12-1.28l2-1.55-2-3.46-2.4.97A7 7 0 0 0 14.3 5.4L14 3h-4l-.3 2.4a7 7 0 0 0-2.18 1.28l-2.4-.97-2 3.46 2 1.55A7 7 0 0 0 5 12c0 .44.04.87.12 1.28l-2 1.55 2 3.46 2.4-.97A7 7 0 0 0 9.7 18.6L10 21h4l.3-2.4a7 7 0 0 0 2.18-1.28l2.4.97 2-3.46-2-1.55A7 7 0 0 0 19 12Z" />
       </svg>
     );
@@ -111,156 +166,239 @@ function NavigationIcon({ name }: { name: IconName }) {
   );
 }
 
-function getInitials(name?: string) {
-  if (!name) return "US";
+function getInitials(
+  name?: string,
+) {
+  if (!name) {
+    return 'US';
+  }
 
   return name
     .trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+    .map((part) =>
+      part[0]?.toUpperCase(),
+    )
+    .join('');
 }
 
 export function AppLayout() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { user, signOut } = useAuth();
-  const { mode, toggleMode } = useInterfaceMode();
-  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+  const navigate =
+    useNavigate();
 
-  const isSimplified = mode === "simplified";
-  const isSimplifiedHome = isSimplified && location.pathname === "/";
+  const {
+    user,
+    signOut,
+  } = useAuth();
+
+  const {
+    mode,
+    toggleMode,
+  } = useInterfaceMode();
+
+  const [
+    showLogoutDialog,
+    setShowLogoutDialog,
+  ] = useState(false);
+
+  const isSimplified =
+    mode === 'simplified';
 
   function handleLogout() {
     signOut();
-    setShowLogoutDialog(false);
-    navigate("/login", { replace: true });
+
+    setShowLogoutDialog(
+      false,
+    );
+
+    navigate('/login', {
+      replace: true,
+    });
   }
 
   return (
     <div
-      className={`app-shell ${isSimplified ? "app-shell--simplified" : ""} ${
-        isSimplifiedHome ? "app-shell--simplified-home" : ""
+      className={`app-shell ${
+        isSimplified
+          ? 'app-shell--simplified'
+          : ''
       }`}
     >
-      <a className="skip-link" href="#main-content">
-        Ir para o conteúdo principal
+      <a
+        className="skip-link"
+        href="#main-content"
+      >
+        Ir para o conteúdo
+        principal
       </a>
 
-      {!isSimplifiedHome && (
-        <aside className="app-sidebar">
-          <div>
-            <div className="sidebar-brand">
-              <BrandLogo variant="dark" className="sidebar-brand-icon" />
-              <div>
-                <strong>Estoque</strong>
-                <strong>Sênior</strong>
-              </div>
-            </div>
+      <aside className="app-sidebar">
+        <div>
+          <div className="sidebar-brand">
+            <BrandLogo
+              variant="dark"
+              className="sidebar-brand-icon"
+            />
 
-            <div className="sidebar-mode">
-              {isSimplified ? "Modo Simplificado" : "Modo Padrão"}
-            </div>
+            <div>
+              <strong>
+                Estoque
+              </strong>
 
-            <nav
-              className="sidebar-navigation"
-              aria-label="Navegação principal"
-            >
-              {navigationItems.map((item) => (
+              <strong>
+                Sênior
+              </strong>
+            </div>
+          </div>
+
+          <div className="sidebar-mode">
+            {isSimplified
+              ? 'Modo Simplificado'
+              : 'Modo Padrão'}
+          </div>
+
+          <nav
+            className="sidebar-navigation"
+            aria-label="Navegação principal"
+          >
+            {navigationItems.map(
+              (item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  end={item.to === "/"}
-                  className={({ isActive }) =>
-                    `sidebar-link ${isActive ? "sidebar-link--active" : ""}`
+                  end={
+                    item.to ===
+                    '/'
+                  }
+                  className={({
+                    isActive,
+                  }) =>
+                    `sidebar-link ${
+                      isActive
+                        ? 'sidebar-link--active'
+                        : ''
+                    }`
                   }
                 >
-                  <NavigationIcon name={item.icon} />
-                  <span>{item.label}</span>
+                  <NavigationIcon
+                    name={
+                      item.icon
+                    }
+                  />
+
+                  <span>
+                    {
+                      item.label
+                    }
+                  </span>
                 </NavLink>
-              ))}
-            </nav>
-          </div>
+              ),
+            )}
+          </nav>
+        </div>
 
-          <div className="sidebar-footer">
-            <NavLink
-              to="/configuracoes"
-              className={({ isActive }) =>
-                `sidebar-link ${isActive ? "sidebar-link--active" : ""}`
-              }
-            >
-              <NavigationIcon name="settings" />
-              <span>Configurações</span>
-            </NavLink>
+        <div className="sidebar-footer">
+          <NavLink
+            to="/configuracoes"
+            className={({
+              isActive,
+            }) =>
+              `sidebar-link ${
+                isActive
+                  ? 'sidebar-link--active'
+                  : ''
+              }`
+            }
+          >
+            <NavigationIcon name="settings" />
 
-            <button
-              className="sidebar-link sidebar-logout"
-              type="button"
-              onClick={() => setShowLogoutDialog(true)}
-            >
-              <NavigationIcon name="logout" />
-              <span>Sair</span>
-            </button>
-          </div>
-        </aside>
-      )}
+            <span>
+              Configurações
+            </span>
+          </NavLink>
+
+          <button
+            className="sidebar-link sidebar-logout"
+            type="button"
+            onClick={() =>
+              setShowLogoutDialog(
+                true,
+              )
+            }
+          >
+            <NavigationIcon name="logout" />
+
+            <span>
+              Sair
+            </span>
+          </button>
+        </div>
+      </aside>
 
       <div className="app-content-area">
-        {isSimplifiedHome ? (
-          <header className="simplified-header">
-            <div className="simplified-header-brand">
-              <BrandLogo variant="dark" className="simplified-brand-icon" />
-
-              <div className="simplified-brand-text">
-                <strong>Estoque Sênior</strong>
-                <span>Modo Simplificado</span>
-              </div>
-            </div>
-
-            <button
-              className="mode-switch-button"
-              type="button"
-              onClick={toggleMode}
+        <header className="content-header">
+          <div
+            className="content-header-user"
+            aria-label="Usuário conectado"
+          >
+            <span
+              className="content-header-avatar"
+              aria-hidden="true"
             >
-              Usar modo padrão
-            </button>
-          </header>
-        ) : (
-          <header className="content-header">
-            <div className="content-header-user" aria-label="Usuário conectado">
-              <span className="content-header-avatar" aria-hidden="true">
-                {getInitials(user?.nome)}
-              </span>
+              {getInitials(
+                user?.nome,
+              )}
+            </span>
 
-              <span className="content-header-user-text">
-                <small>Usuário</small>
-                <strong>{user?.nome ?? "Conta conectada"}</strong>
-              </span>
-            </div>
+            <span className="content-header-user-text">
+              <small>
+                Usuário
+              </small>
 
-            <div className="content-header-mode">
-              <span>Interface atual</span>
-              <strong>{isSimplified ? "Simplificada" : "Padrão"}</strong>
-            </div>
+              <strong>
+                {user?.nome ??
+                  'Conta conectada'}
+              </strong>
+            </span>
+          </div>
 
-            <button
-              className="mode-switch-button"
-              type="button"
-              onClick={toggleMode}
-            >
-              {isSimplified ? "Usar modo padrão" : "Usar modo simplificado"}
-            </button>
-          </header>
-        )}
+          <div className="content-header-mode">
+            <span>
+              Interface atual
+            </span>
 
-        <main id="main-content" className="shell-main">
+            <strong>
+              {isSimplified
+                ? 'Simplificada'
+                : 'Padrão'}
+            </strong>
+          </div>
+
+          <button
+            className="mode-switch-button"
+            type="button"
+            onClick={toggleMode}
+          >
+            {isSimplified
+              ? 'Usar modo padrão'
+              : 'Usar modo simplificado'}
+          </button>
+        </header>
+
+        <main
+          id="main-content"
+          className="shell-main"
+        >
           <Outlet />
         </main>
       </div>
 
       {showLogoutDialog && (
-        <div className="dialog-backdrop" role="presentation">
+        <div
+          className="dialog-backdrop"
+          role="presentation"
+        >
           <section
             className="logout-dialog"
             role="dialog"
@@ -268,24 +406,37 @@ export function AppLayout() {
             aria-labelledby="logout-title"
             aria-describedby="logout-description"
           >
-            <h2 id="logout-title">Sair do sistema?</h2>
+            <h2 id="logout-title">
+              Sair do sistema?
+            </h2>
+
             <p id="logout-description">
-              Sua sessão será encerrada e você precisará entrar novamente para
-              acessar o sistema.
+              Sua sessão será
+              encerrada e você
+              precisará entrar
+              novamente para acessar
+              o sistema.
             </p>
 
             <div className="logout-dialog-actions">
               <button
                 type="button"
                 className="logout-cancel-button"
-                onClick={() => setShowLogoutDialog(false)}
+                onClick={() =>
+                  setShowLogoutDialog(
+                    false,
+                  )
+                }
               >
                 Cancelar
               </button>
+
               <button
                 type="button"
                 className="logout-confirm-button"
-                onClick={handleLogout}
+                onClick={
+                  handleLogout
+                }
               >
                 Sair
               </button>

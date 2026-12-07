@@ -10,13 +10,13 @@ export function getStockSituation(
   quantity: number,
   minimum: number,
 ): StockSituation {
-  if (quantity <= 0) return 'critical';
-  if (quantity <= minimum) return 'low';
-  return 'ok';
-}
+  if (quantity <= 0) {
+    return 'critical';
+  }
 
-export function getProductCode(
-  id: number | string,
-): string {
-  return `P${String(id).padStart(4, '0')}`;
+  if (quantity <= minimum) {
+    return 'low';
+  }
+
+  return 'ok';
 }
